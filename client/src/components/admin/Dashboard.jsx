@@ -431,15 +431,15 @@ const Dashboard = () => {
   });
 
   // Scope active modal category strictly
-  const activeModalCategory = isTrainer 
+  const activeCategoryScope = isTrainer 
     ? trainerCategory 
     : (recordsCategoryFilter !== 'all' ? recordsCategoryFilter : selectedTrack);
 
   // Filter all submissions for the modal
   const filteredAllSubmissions = allSubmissionsList.filter(attempt => {
     const stType = attempt.studentId?.studentType || 'college';
-    if (activeModalCategory === 'college' && stType === 'institute') return false;
-    if (activeModalCategory === 'institute' && stType !== 'institute') return false;
+    if (activeCategoryScope === 'college' && stType === 'institute') return false;
+    if (activeCategoryScope === 'institute' && stType !== 'institute') return false;
 
     if (recordsStatusFilter === 'passed' && !attempt.passed) return false;
     if (recordsStatusFilter === 'failed' && attempt.passed) return false;
