@@ -37,6 +37,7 @@ export const sendTokens = (res, user, rememberMe = false) => {
       email: user.email || undefined,
       studentType: user.studentType || (user.enrollmentId ? 'institute' : 'college'),
       portalType: user.studentType === 'institute' || user.enrollmentId ? 'sdlc' : 'college',
+      categoryMode: user.categoryMode || 'college',
       rollNumber: user.rollNumber || undefined,
       enrollmentId: user.enrollmentId || undefined,
       department: user.department,

@@ -43,10 +43,15 @@ export const getTests = async (req, res, next) => {
 
       const isInstitute = student.studentType === 'institute';
 
+      const categoryQuery = isInstitute
+        ? { categoryMode: 'institute' }
+        : { $or: [{ categoryMode: 'college' }, { categoryMode: { $exists: false } }, { categoryMode: null }] };
+
       const deptMatches = [
         student.department,
         student.courseTrack,
         isInstitute ? student.center : null,
+        isInstitute ? 'SDLC' : 'All Departments',
         'All Departments',
         'All Tracks',
         'ALL',
@@ -55,6 +60,7 @@ export const getTests = async (req, res, next) => {
 
       const batchMatches = [
         student.batch,
+        student.batchTime,
         student.courseTrack,
         'All Batches',
         'ALL',
@@ -63,28 +69,37 @@ export const getTests = async (req, res, next) => {
 
       const yearMatches = [
         student.year,
+        isInstitute ? student.center : null,
+        isInstitute ? 'All Branches' : 'All Years',
         'All Years',
+        'All Branches',
         'ALL',
         ''
       ].filter(Boolean);
 
       const filter = {
-        $or: [
-          { assignedTo: { $exists: false } },
-          { assignedTo: { $size: 0 } },
-          { 'assignedTo.department': { $in: deptMatches } },
-          { 'assignedTo.batch': { $in: batchMatches } },
-          { 'assignedTo.year': { $in: yearMatches } },
+        status: { $ne: 'draft' },
+        ...categoryQuery,
+        $and: [
           {
-            assignedTo: {
-              $elemMatch: {
-                $or: [
-                  { department: { $in: deptMatches } },
-                  { batch: { $in: batchMatches } },
-                  { year: { $in: yearMatches } }
-                ]
+            $or: [
+              { assignedTo: { $exists: false } },
+              { assignedTo: { $size: 0 } },
+              { 'assignedTo.department': { $in: deptMatches } },
+              { 'assignedTo.batch': { $in: batchMatches } },
+              { 'assignedTo.year': { $in: yearMatches } },
+              {
+                assignedTo: {
+                  $elemMatch: {
+                    $or: [
+                      { department: { $in: deptMatches } },
+                      { batch: { $in: batchMatches } },
+                      { year: { $in: yearMatches } }
+                    ]
+                  }
+                }
               }
-            }
+            ]
           }
         ]
       };
@@ -139,6 +154,18 @@ export const getTestById = async (req, res, next) => {
       .lean();
     if (!test) {
       return res.status(404).json({ message: 'Test not found' });
+    }
+
+    if (req.user && req.user.role === 'student') {
+      const student = await Student.findById(req.user.id).select('studentType').lean();
+      if (student) {
+        const isInstitute = student.studentType === 'institute';
+        const targetCategoryMode = isInstitute ? 'institute' : 'college';
+        const testCategoryMode = test.categoryMode || 'college';
+        if (testCategoryMode !== targetCategoryMode) {
+          return res.status(403).json({ message: 'Access denied: Assessment not assigned to your portal category.' });
+        }
+      }
     }
 
     test.status = computeTestStatus(test);
@@ -313,9 +340,16 @@ export const getTestQuestions = async (req, res, next) => {
       // Admins and trainers get questions with correct answers
       return res.status(200).json(questions);
     } else {
-      const student = await Student.findById(req.user.id).select('_id').lean();
+      const student = await Student.findById(req.user.id).select('_id studentType').lean();
       if (!student) {
         return res.status(404).json({ message: 'Student not found' });
+      }
+
+      const isInstitute = student.studentType === 'institute';
+      const targetCategoryMode = isInstitute ? 'institute' : 'college';
+      const testCategoryMode = test.categoryMode || 'college';
+      if (testCategoryMode !== targetCategoryMode) {
+        return res.status(403).json({ message: 'Access denied: Assessment not assigned to your portal category.' });
       }
 
       const now = new Date();

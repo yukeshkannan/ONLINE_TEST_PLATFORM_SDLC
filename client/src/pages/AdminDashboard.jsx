@@ -15,7 +15,7 @@ import { parsePdfToText } from '../utils/pdfParser.js';
 import { parseTextToQuestions } from '../utils/questionParser.js';
 import { calculateAcademicYear } from '../utils/academicYearHelper.js';
 import { normalizeBatch, normalizeDept } from '../utils/constants.js';
-import { Calendar, Clock, Edit3, Trash2, Copy, HelpCircle, GraduationCap, BookOpen, Eye, FileSpreadsheet, PlusCircle, AlertCircle, AlertTriangle, RefreshCw, Upload, X, FileText, ChevronDown, Search, Filter, CheckCircle2, Layers, Award, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, Clock, Edit3, Trash2, Copy, HelpCircle, GraduationCap, BookOpen, Eye, FileSpreadsheet, PlusCircle, AlertCircle, AlertTriangle, RefreshCw, Upload, X, FileText, ChevronDown, Search, Filter, CheckCircle2, Layers, Award, Check, ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import ClockLoader from '../components/shared/ClockLoader.jsx';
@@ -25,6 +25,7 @@ const AdminDashboard = ({ tab }) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(tab || 'dashboard');
   const [tests, setTests] = useState([]);
   const [loadingTests, setLoadingTests] = useState(false);
@@ -469,31 +470,73 @@ const AdminDashboard = ({ tab }) => {
       <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
         
         {/* Dynamic Header Bar matching mockup */}
-        <header className="bg-white/95 backdrop-blur-md border-b border-slate-100 h-16 w-full px-6 sm:px-8 flex items-center justify-between shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+        <header className="bg-white/95 backdrop-blur-md border-b border-slate-100 h-16 w-full px-4 sm:px-8 flex items-center justify-between shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
           <div className="flex items-center space-x-3">
-            <span className="h-4.5 w-1.5 bg-[#004f90] rounded-full"></span>
-            <h1 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight font-poppins">
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+              title="Toggle Navigation Menu"
+            >
+              <Menu className="w-5 h-5 text-[#004f90]" />
+            </button>
+            <span className="h-4.5 w-1.5 bg-[#004f90] rounded-full hidden sm:inline-block"></span>
+            <h1 className="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight font-poppins">
               {getHeaderTitle()}
             </h1>
           </div>
 
           <div className="flex items-center space-x-4">
             {user?.role === 'admin' ? (
-              <span className="font-extrabold text-sm sm:text-base tracking-widest text-[#004f90] uppercase font-mono select-none">
+              <span className="font-extrabold text-xs sm:text-base tracking-widest text-[#004f90] uppercase font-mono select-none">
                 ADMIN
               </span>
             ) : user?.role === 'trainer' ? (
-              <span className="font-bold text-sm sm:text-base text-slate-800 tracking-tight select-none">
+              <span className="font-bold text-xs sm:text-base text-slate-800 tracking-tight select-none">
                 <span className="text-[#004f90] font-black">{user?.name || 'Trainer'}</span>{' '}
-                <span className="text-slate-500 font-semibold">(Trainer)</span>
+                <span className="text-slate-500 font-semibold hidden sm:inline">(Trainer)</span>
               </span>
             ) : (
-              <span className="font-bold text-sm sm:text-base text-slate-800 select-none">
-                {user?.name} ({user?.role || 'Faculty'})
+              <span className="font-bold text-xs sm:text-base text-slate-800 select-none">
+                {user?.name}
               </span>
             )}
           </div>
         </header>
+
+        {/* Mobile Navigation Drawer */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[4000] md:hidden cursor-pointer"
+              />
+              <motion.div
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'spring', damping: 25, stiffness: 220 }}
+                className="fixed top-0 bottom-0 left-0 w-64 bg-white z-[4100] md:hidden shadow-2xl overflow-y-auto flex flex-col justify-between"
+              >
+                <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+                  <img src="/logo.png" alt="SDLC Logo" className="h-8 w-auto object-contain" />
+                  <button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="flex-1" onClick={() => setIsMobileMenuOpen(false)}>
+                  <Sidebar />
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
 
         {/* Content Workspace Panel */}
         <main className="flex-1 p-6 md:p-8 overflow-y-auto max-h-[calc(100vh-4rem)] bg-[#f8fafc]">

@@ -18,8 +18,20 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [allTestsList, setAllTestsList] = useState([]);
   
+  const isTrainer = user?.role === 'trainer';
+  const trainerCategory = user?.categoryMode || 'college'; // 'college' | 'institute'
+
   // Track Filter: 'college' | 'institute'
-  const [selectedTrack, setSelectedTrack] = useState('college');
+  const [selectedTrack, setSelectedTrack] = useState(() => {
+    if (isTrainer) return trainerCategory;
+    return 'college';
+  });
+
+  useEffect(() => {
+    if (isTrainer) {
+      setSelectedTrack(trainerCategory);
+    }
+  }, [user, isTrainer, trainerCategory]);
 
   // Export Specific Test Modal states
   const [showExportTestModal, setShowExportTestModal] = useState(false);
@@ -90,7 +102,7 @@ const Dashboard = () => {
   };
 
   const openAllRecordsModal = () => {
-    const initialCat = selectedTrack === 'institute' ? 'institute' : 'college';
+    const initialCat = isTrainer ? trainerCategory : (selectedTrack === 'institute' ? 'institute' : 'college');
     setRecordsCategoryFilter(initialCat);
     setRecordsStatusFilter('all');
     setRecordsSearch('');
@@ -418,11 +430,16 @@ const Dashboard = () => {
     return true;
   });
 
+  // Scope active modal category strictly
+  const activeModalCategory = isTrainer 
+    ? trainerCategory 
+    : (recordsCategoryFilter !== 'all' ? recordsCategoryFilter : selectedTrack);
+
   // Filter all submissions for the modal
   const filteredAllSubmissions = allSubmissionsList.filter(attempt => {
     const stType = attempt.studentId?.studentType || 'college';
-    if (recordsCategoryFilter === 'college' && stType === 'institute') return false;
-    if (recordsCategoryFilter === 'institute' && stType !== 'institute') return false;
+    if (activeModalCategory === 'college' && stType === 'institute') return false;
+    if (activeModalCategory === 'institute' && stType !== 'institute') return false;
 
     if (recordsStatusFilter === 'passed' && !attempt.passed) return false;
     if (recordsStatusFilter === 'failed' && attempt.passed) return false;
@@ -462,30 +479,32 @@ const Dashboard = () => {
         </div>
 
         {/* Track Segmented Control */}
-        <div className="bg-slate-100/80 p-1 rounded-xl border border-slate-200 flex items-center gap-1 self-start md:self-auto">
-          <button
-            onClick={() => setSelectedTrack('college')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-              selectedTrack === 'college'
-                ? 'bg-[#004f90] text-white shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <GraduationCap className="w-3.5 h-3.5" />
-            <span>College Track</span>
-          </button>
-          <button
-            onClick={() => setSelectedTrack('institute')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-              selectedTrack === 'institute'
-                ? 'bg-[#F7931A] text-white shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>SDLC Track</span>
-          </button>
-        </div>
+        {!isTrainer && (
+          <div className="bg-slate-100/80 p-1 rounded-xl border border-slate-200 flex items-center gap-1 self-start md:self-auto">
+            <button
+              onClick={() => setSelectedTrack('college')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                selectedTrack === 'college'
+                  ? 'bg-[#004f90] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span>College Track</span>
+            </button>
+            <button
+              onClick={() => setSelectedTrack('institute')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                selectedTrack === 'institute'
+                  ? 'bg-[#F7931A] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>SDLC Track</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Dynamic Metric Cards Grid */}
@@ -926,13 +945,13 @@ const Dashboard = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDeleteTarget(null)}
-              className="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-[2000] cursor-pointer"
+              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[4000] cursor-pointer"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="fixed inset-0 m-auto max-w-sm h-fit bg-white rounded-2xl p-6 shadow-2xl border border-slate-200 flex flex-col items-center text-center space-y-4 z-[2100]"
+              className="fixed inset-0 m-auto max-w-sm h-fit bg-white rounded-2xl p-6 shadow-2xl border border-slate-200 flex flex-col items-center text-center space-y-4 z-[4100]"
             >
               <div className="h-12 w-12 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center border border-rose-100 shrink-0">
                 <AlertTriangle className="h-6 w-6 text-rose-600" />
@@ -971,23 +990,29 @@ const Dashboard = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowAllRecordsModal(false)}
-              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[2000] cursor-pointer"
+              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[3000] cursor-pointer"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="fixed inset-4 sm:inset-8 md:inset-12 m-auto max-w-5xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 z-[2100] flex flex-col text-left overflow-hidden"
+              className="fixed inset-4 sm:inset-8 md:inset-12 m-auto max-w-5xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 z-[3100] flex flex-col text-left overflow-hidden"
             >
               {/* Header */}
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
                 <div className="space-y-0.5">
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 font-poppins flex items-center gap-2">
                     <Clock className="w-5 h-5 text-[#004f90]" />
-                    <span>All Examination Submission Records</span>
+                    <span>
+                      {activeCategoryScope === 'institute'
+                        ? 'SDLC Examination Submission Records'
+                        : 'College Examination Submission Records'}
+                    </span>
                   </h3>
                   <p className="text-xs text-slate-500 font-medium">
-                    Comprehensive log of all candidate test completions and evaluations ({filteredAllSubmissions.length} total records).
+                    {activeCategoryScope === 'institute'
+                      ? `Comprehensive log of SDLC candidate test completions and evaluations (${filteredAllSubmissions.length} total records).`
+                      : `Comprehensive log of College student test completions and evaluations (${filteredAllSubmissions.length} total records).`}
                   </p>
                 </div>
 
@@ -1034,9 +1059,21 @@ const Dashboard = () => {
                       onChange={(e) => { setRecordsCategoryFilter(e.target.value); setRecordsPage(1); }}
                       className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl pl-3 pr-8 h-9 focus:outline-none focus:border-[#004f90] cursor-pointer appearance-none"
                     >
-                      <option value="all">All Categories</option>
-                      <option value="college">College Students</option>
-                      <option value="institute">SDLC Institute</option>
+                      {isTrainer ? (
+                        <option value={trainerCategory}>
+                          {trainerCategory === 'institute' ? 'SDLC Institute Only' : 'College Students Only'}
+                        </option>
+                      ) : selectedTrack === 'college' ? (
+                        <option value="college">College Students Only</option>
+                      ) : selectedTrack === 'institute' ? (
+                        <option value="institute">SDLC Institute Only</option>
+                      ) : (
+                        <>
+                          <option value="all">All Categories</option>
+                          <option value="college">College Students</option>
+                          <option value="institute">SDLC Institute</option>
+                        </>
+                      )}
                     </select>
                     <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" />
                   </div>

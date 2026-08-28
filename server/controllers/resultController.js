@@ -86,6 +86,16 @@ export const submitTest = async (req, res, next) => {
       return res.status(404).json({ message: 'Test not found' });
     }
 
+    const studentDoc = await Student.findById(studentId).select('studentType').lean();
+    if (studentDoc) {
+      const isInstitute = studentDoc.studentType === 'institute';
+      const targetCategoryMode = isInstitute ? 'institute' : 'college';
+      const testCategoryMode = test.categoryMode || 'college';
+      if (testCategoryMode !== targetCategoryMode) {
+        return res.status(403).json({ message: 'Access denied: Assessment not assigned to your portal category.' });
+      }
+    }
+
     const now = new Date();
     if (now > new Date(new Date(test.endTime).getTime() + 60000)) {
       return res.status(400).json({ message: 'Test active window has already closed.' });

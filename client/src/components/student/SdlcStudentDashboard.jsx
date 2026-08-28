@@ -41,6 +41,8 @@ const SdlcStudentDashboard = ({ onStartTest, onViewResult }) => {
   // Active / Available Tests
   const activeTests = tests.filter((t) => {
     if (t.attempted) return false;
+    if (t.status === 'draft') return false;
+    if (t.categoryMode && t.categoryMode !== 'institute') return false;
     const isPastEnd = t.endTime && now > new Date(t.endTime);
     if (isPastEnd && t.status !== 'active') return false;
     return true;
