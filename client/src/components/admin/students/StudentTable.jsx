@@ -1,7 +1,7 @@
 import React from 'react';
-import { 
-  Users, UserPlus, Search, Filter, Trash2, Edit3, CheckCircle2, 
-  GraduationCap, BookOpen, Upload, Send, Mail,
+import {
+  Users, UserPlus, Search, Trash2, Edit3,
+  Upload, Send, Mail, ChevronDown,
   ChevronLeft, ChevronRight
 } from 'lucide-react';
 
@@ -37,22 +37,21 @@ const StudentTable = ({
   getCollegeCourseTrack
 }) => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Category Tabs: College vs SDLC */}
-      <div className="flex border-b border-slate-200 bg-white rounded-t-xl px-4 pt-2">
+      <div className="flex items-center gap-6 border-b border-slate-200">
         <button
           type="button"
           onClick={() => setCategoryTab('college')}
-          className={`py-3 px-6 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
             categoryTab === 'college'
-              ? 'border-[#004f90] text-[#004f90]'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[#004f90] text-slate-900 font-semibold'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <GraduationCap className="w-4 h-4" />
-          <span>College Students</span>
-          <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-            categoryTab === 'college' ? 'bg-blue-50 text-[#004f90]' : 'bg-slate-100 text-slate-600'
+          <span>College students</span>
+          <span className={`px-1.5 py-0.5 rounded text-[11px] font-mono tabular-nums ${
+            categoryTab === 'college' ? 'bg-[#eff6ff] text-[#004f90] font-semibold' : 'bg-slate-100 text-slate-600'
           }`}>
             {collegeCount}
           </span>
@@ -61,16 +60,15 @@ const StudentTable = ({
         <button
           type="button"
           onClick={() => setCategoryTab('institute')}
-          className={`py-3 px-6 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
             categoryTab === 'institute'
-              ? 'border-[#F7931A] text-[#F7931A]'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[#004f90] text-slate-900 font-semibold'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <BookOpen className="w-4 h-4 text-[#F7931A]" />
-          <span>SDLC Institute Candidates</span>
-          <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-            categoryTab === 'institute' ? 'bg-orange-50 text-[#F7931A]' : 'bg-slate-100 text-slate-600'
+          <span>SDLC candidates</span>
+          <span className={`px-1.5 py-0.5 rounded text-[11px] font-mono tabular-nums ${
+            categoryTab === 'institute' ? 'bg-amber-50 text-amber-700 font-semibold' : 'bg-slate-100 text-slate-600'
           }`}>
             {instituteCount}
           </span>
@@ -78,56 +76,57 @@ const StudentTable = ({
       </div>
 
       {/* Action and Filter Bar */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
         {/* Search */}
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder={categoryTab === 'college' ? "Search by Name, Roll No, or Email..." : "Search by Name, Enrollment ID, Center, or Email..."}
+            placeholder={categoryTab === 'college' ? 'Search by name, roll no, or email...' : 'Search by name, ID, center, or email...'}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-9 pr-3 text-xs text-slate-800 outline-none"
+            className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] focus:bg-white rounded-lg h-9 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-colors"
           />
         </div>
 
         {/* Filters and Actions */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {categoryTab === 'college' ? (
-            <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 h-9.5">
-              <Filter className="w-3.5 h-3.5 text-slate-400" />
+            <div className="relative">
               <select
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer"
+                className="bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] rounded-lg h-9 pl-3 pr-8 text-xs font-medium text-slate-700 outline-none appearance-none cursor-pointer"
               >
-                <option value="All">All Departments</option>
+                <option value="All">All departments</option>
                 {deptList.map(d => <option key={d} value={d}>{d}</option>)}
               </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 h-9.5">
-                <Filter className="w-3.5 h-3.5 text-slate-400" />
+              <div className="relative">
                 <select
                   value={courseFilter}
                   onChange={(e) => setCourseFilter(e.target.value)}
-                  className="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer"
+                  className="bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] rounded-lg h-9 pl-3 pr-8 text-xs font-medium text-slate-700 outline-none appearance-none cursor-pointer"
                 >
-                  <option value="All">All Courses</option>
+                  <option value="All">All courses</option>
                   {instituteCourseTracks.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
-              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 h-9.5">
+              <div className="relative">
                 <select
                   value={centerFilter}
                   onChange={(e) => setCenterFilter(e.target.value)}
-                  className="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer"
+                  className="bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] rounded-lg h-9 pl-3 pr-8 text-xs font-medium text-slate-700 outline-none appearance-none cursor-pointer"
                 >
-                  <option value="All">All Centers</option>
+                  <option value="All">All centers</option>
                   {centersList.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                 </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </>
           )}
@@ -137,44 +136,44 @@ const StudentTable = ({
             type="button"
             onClick={onSendAllClick}
             disabled={filteredStudents.length === 0}
-            className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-700 px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+            className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3 h-9 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-45"
             title="Email login credentials to all filtered candidates"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Send Credentials</span>
+            <Send className="w-3.5 h-3.5 text-slate-500" />
+            <span className="hidden sm:inline">Send credentials</span>
           </button>
 
           <button
             type="button"
             onClick={onBulkClick}
-            className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5"
+            className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3 h-9 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5"
           >
-            <Upload className="w-3.5 h-3.5 text-[#004f90]" />
-            <span>Bulk Upload</span>
+            <Upload className="w-3.5 h-3.5 text-slate-500" />
+            <span>Bulk upload</span>
           </button>
 
           <button
             type="button"
             onClick={onAddClick}
-            className="bg-[#004f90] hover:bg-[#003c6e] text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+            className="bg-[#004f90] hover:bg-[#003c6e] text-white px-3.5 h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            <span>Add Student</span>
+            <span>Add student</span>
           </button>
         </div>
       </div>
 
       {/* Roster Table */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 font-bold uppercase tracking-wider">
-                <th className="py-3 px-4 w-14 text-center">S.No</th>
-                <th className="py-3 px-4">Student Info</th>
-                <th className="py-3 px-4">{categoryTab === 'college' ? 'Roll Number' : 'Identifier / DOB'}</th>
-                <th className="py-3 px-4">{categoryTab === 'college' ? 'Department & Track' : 'Course & Center'}</th>
-                <th className="py-3 px-4">{categoryTab === 'college' ? 'Academic Year' : 'Registration Info'}</th>
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                <th className="py-3 px-4 w-14 text-center">#</th>
+                <th className="py-3 px-4">Student</th>
+                <th className="py-3 px-4">{categoryTab === 'college' ? 'Roll number' : 'ID / DOB'}</th>
+                <th className="py-3 px-4">{categoryTab === 'college' ? 'Department & track' : 'Course & center'}</th>
+                <th className="py-3 px-4">{categoryTab === 'college' ? 'Year' : 'Enrollment'}</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>

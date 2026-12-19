@@ -1,11 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../utils/api.js';
-import { 
-  FileText, Users, Award, Download, Clock, Trash2, AlertTriangle, X, 
-  ChevronDown, Check, GraduationCap, BookOpen, FileSpreadsheet, Eye, 
-  Search, ChevronLeft, ChevronRight, Filter, RefreshCw
+import {
+  Download, Clock, Trash2, AlertTriangle, X,
+  ChevronDown, Eye, Search, ChevronLeft, ChevronRight, RefreshCw
 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Cell
+} from 'recharts';
 import ClockLoader from '../shared/ClockLoader.jsx';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -461,264 +470,342 @@ const Dashboard = () => {
     recordsPage * recordsPerPage
   );
 
+  // Build real 14-day submissions & score distribution series for the active track
+  const last14DaysData = (() => {
+    const days = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const counts = new Map();
+
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      counts.set(key, 0);
+      days.push({
+        key,
+        label: d.toLocaleDateString([], { month: 'short', day: 'numeric' }),
+        count: 0
+      });
+    }
+
+    trackSubmissionsList.forEach((s) => {
+      if (!s.submittedAt) return;
+      const d = new Date(s.submittedAt);
+      if (Number.isNaN(d.getTime())) return;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (counts.has(key)) {
+        counts.set(key, counts.get(key) + 1);
+      }
+    });
+
+    return days.map((item) => ({ ...item, count: counts.get(item.key) || 0 }));
+  })();
+
+  const scoreDistributionData = (() => {
+    const buckets = [
+      { range: '0–39%', count: 0, fill: '#dc2626' },
+      { range: '40–59%', count: 0, fill: '#d97706' },
+      { range: '60–79%', count: 0, fill: '#3b82f6' },
+      { range: '80–100%', count: 0, fill: '#059669' }
+    ];
+    trackSubmissionsList.forEach((s) => {
+      const pct = Number(s.percentage ?? 0);
+      if (pct < 40) buckets[0].count += 1;
+      else if (pct < 60) buckets[1].count += 1;
+      else if (pct < 80) buckets[2].count += 1;
+      else buckets[3].count += 1;
+    });
+    return buckets;
+  })();
+
   return (
-    <div className="space-y-6 animate-fadeIn font-sans text-left pb-8">
-      
-      {/* Title Header & Track Filter Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-5 font-sans text-left pb-8">
+
+      {/* Header & Track Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight font-poppins">
-            System Telemetry & Reports
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+            Overview
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-            {selectedTrack === 'institute' 
-              ? 'Filtered to SDLC Training Institute Centers & Skill Tracks.' 
-              : 'Filtered to College Engineering Departments & Academic Programs.'}
+          <p className="text-xs text-slate-500 mt-0.5">
+            {selectedTrack === 'institute'
+              ? 'SDLC Institute centers and skill tracks.'
+              : 'College engineering departments and academic batches.'}
           </p>
         </div>
 
-        {/* Track Segmented Control */}
         {!isTrainer && (
-          <div className="bg-slate-100/80 p-1 rounded-xl border border-slate-200 flex items-center gap-1 self-start md:self-auto">
+          <div className="inline-flex bg-slate-100 border border-slate-200 p-0.5 rounded-lg self-start sm:self-auto">
             <button
+              type="button"
               onClick={() => setSelectedTrack('college')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 selectedTrack === 'college'
-                  ? 'bg-[#004f90] text-white shadow-2xs'
+                  ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span>College Track</span>
+              College
             </button>
             <button
+              type="button"
               onClick={() => setSelectedTrack('institute')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 selectedTrack === 'institute'
-                  ? 'bg-[#F7931A] text-white shadow-2xs'
+                  ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>SDLC Track</span>
+              SDLC Institute
             </button>
           </div>
         )}
       </div>
 
-      {/* Dynamic Metric Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        {/* Total Assessments */}
+      {/* Single Divided KPI Strip */}
+      <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-slate-100 overflow-hidden">
         <button
           type="button"
           onClick={() => navigate(selectedTrack === 'institute' ? '/admin/tests?track=institute' : '/admin/tests?track=college')}
-          className="w-full text-left bg-white border border-slate-200 rounded-xl p-5 shadow-2xs hover:shadow-xs transition cursor-pointer flex flex-col justify-between"
+          className="px-5 py-4 text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
         >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              {selectedTrack === 'institute' ? 'SDLC Assessments' : 'College Assessments'}
-            </span>
-            <FileText className="h-4 w-4 text-slate-400" />
-          </div>
-          <div className="mt-3">
-            <span className="text-3xl font-extrabold text-slate-900 font-poppins">{currentMetrics.totalTests}</span>
-            <p className="text-[11px] text-slate-400 font-medium mt-0.5">
-              {selectedTrack === 'institute' ? 'Institute skill exams' : 'Department exams'}
-            </p>
-          </div>
+          <span className="text-xs text-slate-500 block">Assessments</span>
+          <span className="text-2xl font-bold text-slate-900 tabular-nums mt-1 block">{currentMetrics.totalTests}</span>
+          <span className="text-[11px] text-slate-400 mt-0.5 block">
+            {selectedTrack === 'institute' ? 'SDLC tracks' : 'College exams'}
+          </span>
         </button>
 
-        {/* Registered Candidates */}
         <button
           type="button"
           onClick={() => navigate(selectedTrack === 'institute' ? '/admin/students?track=institute' : '/admin/students?track=college')}
-          className="w-full text-left bg-white border border-slate-200 rounded-xl p-5 shadow-2xs hover:shadow-xs transition cursor-pointer flex flex-col justify-between"
+          className="px-5 py-4 text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
         >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              {selectedTrack === 'institute' ? 'SDLC Candidates' : 'College Students'}
-            </span>
-            <Users className="h-4 w-4 text-slate-400" />
-          </div>
-          <div className="mt-3">
-            <span className="text-3xl font-extrabold text-slate-900 font-poppins">{currentMetrics.totalStudents}</span>
-            <p className="text-[11px] text-slate-400 font-medium mt-0.5">
-              {selectedTrack === 'institute' ? 'Institute enrolled count' : 'College roster count'}
-            </p>
-          </div>
+          <span className="text-xs text-slate-500 block">Candidates</span>
+          <span className="text-2xl font-bold text-slate-900 tabular-nums mt-1 block">{currentMetrics.totalStudents}</span>
+          <span className="text-[11px] text-slate-400 mt-0.5 block">Enrolled roster</span>
         </button>
 
-        {/* Today's Attempts */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              {selectedTrack === 'institute' ? 'SDLC Today\'s Attempts' : 'College Today\'s Attempts'}
-            </span>
-            <Clock className="h-4 w-4 text-slate-400" />
-          </div>
-          <div className="mt-3">
-            <span className="text-3xl font-extrabold text-slate-900 font-poppins">{currentMetrics.todaysAttempts}</span>
-            <p className="text-[11px] text-slate-400 font-medium mt-0.5">Exams turned in today</p>
-          </div>
+        <div className="px-5 py-4">
+          <span className="text-xs text-slate-500 block">Today’s attempts</span>
+          <span className="text-2xl font-bold text-slate-900 tabular-nums mt-1 block">{currentMetrics.todaysAttempts}</span>
+          <span className="text-[11px] text-slate-400 mt-0.5 block">Submitted today</span>
         </div>
 
-        {/* Overall Pass Rate */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              {selectedTrack === 'institute' ? 'SDLC Pass Rate' : 'College Pass Rate'}
-            </span>
-            <Award className="h-4 w-4 text-slate-400" />
-          </div>
-          <div className="mt-3">
-            <span className="text-3xl font-extrabold text-slate-900 font-poppins">{currentMetrics.overallPassRate}%</span>
-            <p className="text-[11px] text-slate-400 font-medium mt-0.5">Evaluation success percentage</p>
-          </div>
+        <div className="px-5 py-4">
+          <span className="text-xs text-slate-500 block">Pass rate</span>
+          <span className="text-2xl font-bold text-slate-900 tabular-nums mt-1 block">{currentMetrics.overallPassRate}%</span>
+          <span className="text-[11px] text-slate-400 mt-0.5 block">Overall qualified</span>
         </div>
-
       </div>
 
-      {/* Reports Export Hub */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4 shadow-2xs">
+      {/* Minimal Analytics Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Submissions (last 14 days)</h2>
+              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                {trackSubmissionsList.length} total recorded in this track
+              </p>
+            </div>
+          </div>
+
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={last14DaysData} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 10, fill: '#6b7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                  interval={1}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fontSize: 10, fill: '#6b7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: '#f8fafc' }}
+                  contentStyle={{
+                    borderRadius: '8px',
+                    border: '1px solid #e5e7eb',
+                    boxShadow: '0 2px 8px rgba(15,23,42,0.06)',
+                    fontSize: '12px'
+                  }}
+                />
+                <Bar dataKey="count" name="Submissions" fill="#004f90" radius={[4, 4, 0, 0]} maxBarSize={24} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="mb-4">
+            <h2 className="text-sm font-semibold text-slate-900">Score distribution</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Breakdown by percentage band</p>
+          </div>
+
+          {trackSubmissionsList.length === 0 ? (
+            <div className="h-52 flex items-center justify-center text-xs text-slate-400">
+              No submissions yet for this track.
+            </div>
+          ) : (
+            <div className="h-52 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={scoreDistributionData} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis
+                    dataKey="range"
+                    tick={{ fontSize: 10, fill: '#6b7280' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fontSize: 10, fill: '#6b7280' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: '#f8fafc' }}
+                    contentStyle={{
+                      borderRadius: '8px',
+                      border: '1px solid #e5e7eb',
+                      boxShadow: '0 2px 8px rgba(15,23,42,0.06)',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Bar dataKey="count" name="Attempts" radius={[4, 4, 0, 0]} maxBarSize={32}>
+                    {scoreDistributionData.map((entry) => (
+                      <Cell key={entry.range} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Exports Strip (Calm Outline Secondary Actions) */}
+      <div className="bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-bold text-slate-900 font-poppins flex items-center gap-2">
-            <FileSpreadsheet className="w-4 h-4 text-[#004f90]" />
-            <span>Reports Export Control</span>
-          </h3>
-          <p className="text-xs text-slate-500 font-medium">Export specific test assessment scores or filtered candidate rosters.</p>
+          <h2 className="text-sm font-semibold text-slate-900">Exports</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Download CSV reports for assessment marks or filtered candidate rosters.</p>
         </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          
-          {/* Card 1: Specific Test Export */}
-          <div className="border border-slate-200 rounded-xl p-4.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-slate-50/50">
-            <div className="space-y-1">
-              <h4 className="font-bold text-slate-800 text-xs sm:text-sm">Test Assessment Results</h4>
-              <p className="text-xs text-slate-500 font-medium">Export specific exam marks, candidate scores, and pass/fail records.</p>
-            </div>
-            
-            <button 
-              onClick={openExportTestModal}
-              className="bg-[#004f90] hover:bg-[#003c6e] text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer flex items-center gap-2 shrink-0 self-stretch sm:self-auto justify-center"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Export Test Marks</span>
-            </button>
-          </div>
 
-          {/* Card 2: Student Directory Export */}
-          <div className="border border-slate-200 rounded-xl p-4.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-slate-50/50">
-            <div className="space-y-1">
-              <h4 className="font-bold text-slate-800 text-xs sm:text-sm">Student Directory Roster</h4>
-              <p className="text-xs text-slate-500 font-medium">Export candidate list filtered by College Department or SDLC Track.</p>
-            </div>
-            
-            <button 
-              onClick={openExportStudentModal}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer flex items-center gap-2 shrink-0 self-stretch sm:self-auto justify-center"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Export Candidates</span>
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={openExportTestModal}
+            className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <Download className="h-3.5 w-3.5 text-slate-500" />
+            <span>Test marks</span>
+          </button>
 
+          <button
+            type="button"
+            onClick={openExportStudentModal}
+            className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <Download className="h-3.5 w-3.5 text-slate-500" />
+            <span>Candidate roster</span>
+          </button>
         </div>
       </div>
 
-      {/* Recent Submissions Feed */}
-      <div className="bg-white border border-slate-200 shadow-2xs rounded-xl p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Recent Submissions Table */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900 font-poppins flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#004f90]" />
-              <span>Recent Exam Submissions</span>
-            </h3>
-            <p className="text-xs text-slate-500 font-medium">
-              Live feed of test submissions turned in by candidates.
+            <h2 className="text-sm font-semibold text-slate-900">Recent submissions</h2>
+            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              Showing latest {filteredRecentActivity.length} of {trackSubmissionsList.length} records
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">
-              Showing {filteredRecentActivity.length} submissions
-            </span>
-            <button
-              onClick={openAllRecordsModal}
-              className="bg-white hover:bg-slate-50 text-[#004f90] border border-[#004f90]/30 hover:border-[#004f90] px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-            >
-              <Eye className="w-3.5 h-3.5 text-[#004f90]" />
-              <span>
-                {selectedTrack === 'institute' 
-                  ? `View SDLC Records (${trackSubmissionsList.length})` 
-                  : `View College Records (${trackSubmissionsList.length})`}
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={openAllRecordsModal}
+            className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+          >
+            <Eye className="w-3.5 h-3.5 text-slate-500" />
+            <span>View all ({trackSubmissionsList.length})</span>
+          </button>
         </div>
 
-        <div className="overflow-x-auto border border-slate-200/80 rounded-lg">
+        <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200/80 text-slate-500 text-[11px] uppercase font-bold tracking-wider">
-                <th className="py-3 px-4">Candidate Details</th>
-                <th className="py-3 px-4">Category & Track</th>
-                <th className="py-3 px-4">Test Title</th>
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                <th className="py-3 px-4">Candidate</th>
+                <th className="py-3 px-4">Track</th>
+                <th className="py-3 px-4">Assessment</th>
                 <th className="py-3 px-4">Score</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredRecentActivity.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="py-12 text-center text-slate-400 font-semibold text-xs">
-                    No recent test submissions logged for this view.
+                  <td colSpan="6" className="py-12 text-center text-slate-400 text-xs">
+                    No submissions logged yet for this track.
                   </td>
                 </tr>
               ) : (
                 filteredRecentActivity.map((attempt) => {
                   const isInst = attempt.studentId?.studentType === 'institute';
+                  const groupLabel = isInst
+                    ? attempt.studentId?.center || '—'
+                    : attempt.studentId?.department || '—';
+
                   return (
-                    <tr key={attempt._id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="py-3 px-4 text-left">
-                        <div className="space-y-0.5">
-                          <p className="font-semibold text-slate-800 text-xs">{attempt.studentId?.name || 'Unknown Student'}</p>
-                          <p className="text-[10px] font-mono text-slate-400">{attempt.studentId?.rollNumber || attempt.studentId?.enrollmentId || attempt.studentId?.email || 'N/A'}</p>
-                        </div>
+                    <tr key={attempt._id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="py-3 px-4">
+                        <p className="font-medium text-slate-900">{attempt.studentId?.name || 'Unknown'}</p>
+                        <p className="text-[11px] font-mono text-slate-400 mt-0.5">
+                          {attempt.studentId?.rollNumber || attempt.studentId?.enrollmentId || attempt.studentId?.email || '—'}
+                        </p>
                       </td>
 
-                      <td className="py-3 px-4 text-left">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
-                          isInst ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-[#004f90] border border-blue-200'
-                        }`}>
-                          {isInst ? `SDLC (${attempt.studentId?.center || 'Karur'})` : `College (${attempt.studentId?.department || 'CSE'})`}
+                      <td className="py-3 px-4">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                          {isInst ? 'SDLC' : 'College'} · {groupLabel}
                         </span>
                       </td>
 
-                      <td className="py-3 px-4 text-left font-semibold text-slate-700">
-                        {attempt.testId?.title || 'Assessment Exam'}
+                      <td className="py-3 px-4 font-medium text-slate-700">
+                        {attempt.testId?.title || '—'}
                       </td>
 
-                      <td className="py-3 px-4 text-left font-mono font-bold text-slate-800">
-                        {attempt.score} / {attempt.totalMarks} <span className="text-slate-400 text-[10px]">({attempt.percentage}%)</span>
+                      <td className="py-3 px-4 font-mono tabular-nums font-semibold text-slate-900">
+                        {attempt.score} / {attempt.totalMarks}{' '}
+                        <span className="text-slate-400 font-sans font-normal text-[11px]">({attempt.percentage}%)</span>
                       </td>
 
-                      <td className="py-3 px-4 text-left">
-                        <span className={`inline-block font-bold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider ${
+                      <td className="py-3 px-4">
+                        <span className={`inline-block font-medium px-2 py-0.5 rounded-md text-[11px] border ${
                           attempt.passed
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-red-50 text-red-700 border-red-200'
                         }`}>
-                          {attempt.passed ? 'PASSED' : 'FAILED'}
+                          {attempt.passed ? 'Pass' : 'Fail'}
                         </span>
                       </td>
 
                       <td className="py-3 px-4 text-right">
                         <button
+                          type="button"
                           onClick={() => handleDeleteClick(attempt)}
-                          className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 p-1.5 rounded-md transition cursor-pointer"
-                          title="Delete submission record"
+                          className="text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition-colors cursor-pointer"
+                          title="Delete submission"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -1151,12 +1238,10 @@ const Dashboard = () => {
                             </td>
 
                             <td className="py-3 px-4 text-left">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
-                                isInst ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-[#004f90] border border-blue-200'
-                              }`}>
-                                {isInst 
-                                  ? `SDLC: ${attempt.studentId?.center || 'Karur'} (${attempt.studentId?.courseTrack || 'Track'})`
-                                  : `College: ${attempt.studentId?.department || 'CSE'} (${attempt.studentId?.batch || attempt.studentId?.year || 'Batch'})`
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200`}>
+                                {isInst
+                                  ? `SDLC · ${attempt.studentId?.center || '—'} (${attempt.studentId?.courseTrack || '—'})`
+                                  : `College · ${attempt.studentId?.department || '—'} (${attempt.studentId?.batch || attempt.studentId?.year || '—'})`
                                 }
                               </span>
                             </td>

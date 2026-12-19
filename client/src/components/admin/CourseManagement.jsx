@@ -284,22 +284,22 @@ const CourseManagement = ({ initialTrack }) => {
     <div className="space-y-6 text-left pb-12 font-sans">
       
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight font-poppins">
-            Course & Category Catalog
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+            Courses
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-            Configure dynamic departments, specialized tracks, professional courses, and district branches.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Manage departments, specialized college tracks, and SDLC training courses.
           </p>
         </div>
 
         <button
           onClick={fetchAllCatalogData}
-          className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm transition cursor-pointer flex items-center gap-2 self-start sm:self-auto"
+          className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-lg font-medium text-xs transition-colors cursor-pointer flex items-center gap-2 self-start sm:self-auto"
         >
-          <RefreshCw className={`h-4 w-4 text-slate-500 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh Catalog</span>
+          <RefreshCw className={`h-3.5 w-3.5 text-slate-500 ${loading ? 'animate-spin' : ''}`} />
+          <span>Refresh</span>
         </button>
       </div>
 
@@ -397,11 +397,11 @@ const CourseManagement = ({ initialTrack }) => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-[11px] uppercase tracking-wider">
-                    <th className="py-3 px-4 w-28">CODE</th>
-                    <th className="py-3 px-4">DEPARTMENT NAME</th>
-                    <th className="py-3 px-4">DESCRIPTION</th>
-                    <th className="py-3 px-4 text-right w-24">ACTIONS</th>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-xs">
+                    <th className="py-3 px-4 w-28">Code</th>
+                    <th className="py-3 px-4">Department</th>
+                    <th className="py-3 px-4">Description</th>
+                    <th className="py-3 px-4 text-right w-24">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -469,12 +469,12 @@ const CourseManagement = ({ initialTrack }) => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-[11px] uppercase tracking-wider">
-                    <th className="py-3 px-4 w-28">CODE</th>
-                    <th className="py-3 px-4">TRACK NAME</th>
-                    <th className="py-3 px-4">TARGET DEPARTMENT</th>
-                    <th className="py-3 px-4">DESCRIPTION</th>
-                    <th className="py-3 px-4 text-right w-24">ACTIONS</th>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-xs">
+                    <th className="py-3 px-4 w-28">Code</th>
+                    <th className="py-3 px-4">Track name</th>
+                    <th className="py-3 px-4">Department</th>
+                    <th className="py-3 px-4">Description</th>
+                    <th className="py-3 px-4 text-right w-24">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -569,11 +569,11 @@ const CourseManagement = ({ initialTrack }) => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-[11px] uppercase tracking-wider">
-                    <th className="py-3 px-4 w-28">CODE</th>
-                    <th className="py-3 px-4">COURSE NAME</th>
-                    <th className="py-3 px-4">MODULE DESCRIPTION</th>
-                    <th className="py-3 px-4 text-right w-24">ACTIONS</th>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-xs">
+                    <th className="py-3 px-4 w-28">Code</th>
+                    <th className="py-3 px-4">Course name</th>
+                    <th className="py-3 px-4">Description</th>
+                    <th className="py-3 px-4 text-right w-24">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

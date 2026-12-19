@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../utils/api.js';
-import { 
-  ShieldAlert, RefreshCw, AlertTriangle, Search, Filter, Clock, User, BookOpen, 
-  Wifi, Layers, Maximize, CheckCircle, XCircle, Award, ArrowRight, ChevronDown, 
-  RotateCcw, Sparkles, FileText, Check, Shield
+import {
+  ShieldAlert, RefreshCw, AlertTriangle, Search, Clock, BookOpen,
+  Maximize, Award, ChevronDown, RotateCcw, Check
 } from 'lucide-react';
 import ClockLoader from '../shared/ClockLoader.jsx';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -145,123 +144,95 @@ const ProctoringLogs = () => {
   return (
     <div className="space-y-6 text-left font-sans pb-16">
       
-      {/* Top Banner Matching Dashboard Aesthetic */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight font-poppins flex items-center gap-2.5">
-            <ShieldAlert className="w-6 h-6 text-[#004f90]" />
-            <span>Proctoring & Violation Monitor</span>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            Proctoring
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-            Live candidate proctoring audit — ESC key triggers, full-screen breaches, timer expirations, and evaluated marks.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Review fullscreen exits, tab switches, timer auto-submits, and retake clearances.
           </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
           {lastRefreshed && (
-            <span className="text-xs text-slate-400 font-semibold hidden md:block">
-              Auto-Synced {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            <span className="text-xs text-slate-400 tabular-nums hidden md:block">
+              Synced {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </span>
           )}
           <button
             onClick={() => fetchLogs()}
-            className="flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shadow-2xs"
-            title="Refresh Live Audit Feed"
+            className="flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            title="Refresh audit feed"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#004f90] ${loading ? 'animate-spin' : ''}`} />
-            <span>Sync Records</span>
+            <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loading ? 'animate-spin' : ''}`} />
+            <span>Sync</span>
           </button>
         </div>
       </div>
 
-      {/* KPI Cards: Categorized Breakdown */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        {/* Card 1: Total Security Breaches */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4.5 shadow-2xs flex items-center gap-4">
-          <div className="h-11 w-11 rounded-xl bg-orange-50 border border-orange-200/80 text-orange-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Violations</p>
-            <p className="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">{totalViolations}</p>
-            <p className="text-[10px] text-slate-500 font-medium">{uniqueStudents} Candidate{uniqueStudents === 1 ? '' : 's'} Flagged</p>
-          </div>
+      {/* Single Divided KPI Strip */}
+      <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-slate-100 overflow-hidden">
+        <div className="px-5 py-4">
+          <p className="text-xs text-slate-500">Total violations</p>
+          <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">{totalViolations}</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{uniqueStudents} flagged candidate{uniqueStudents === 1 ? '' : 's'}</p>
         </div>
 
-        {/* Card 2: ESC / Fullscreen Breaches */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4.5 shadow-2xs flex items-center gap-4">
-          <div className="h-11 w-11 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
-            <Maximize className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ESC / Security Auto-Submits</p>
-            <p className="text-2xl font-extrabold text-rose-600 leading-tight mt-0.5">{escAutoSubmits}</p>
-            <p className="text-[10px] text-slate-500 font-medium">Fullscreen Exit / 3 Switches</p>
-          </div>
+        <div className="px-5 py-4">
+          <p className="text-xs text-slate-500">Security auto-submits</p>
+          <p className="text-2xl font-bold text-rose-600 tabular-nums mt-1">{escAutoSubmits}</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Fullscreen exit / 3 switches</p>
         </div>
 
-        {/* Card 3: Timer Expired Auto-Submits */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4.5 shadow-2xs flex items-center gap-4">
-          <div className="h-11 w-11 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center shrink-0">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Timer Auto-Submits</p>
-            <p className="text-2xl font-extrabold text-amber-700 leading-tight mt-0.5">{timerAutoSubmits}</p>
-            <p className="text-[10px] text-slate-500 font-medium">Clock Ran Out Automatically</p>
-          </div>
+        <div className="px-5 py-4">
+          <p className="text-xs text-slate-500">Timer auto-submits</p>
+          <p className="text-2xl font-bold text-amber-700 tabular-nums mt-1">{timerAutoSubmits}</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Clock expired</p>
         </div>
 
-        {/* Card 4: Active Warnings */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4.5 shadow-2xs flex items-center gap-4">
-          <div className="h-11 w-11 rounded-xl bg-blue-50 border border-blue-200/80 text-[#004f90] flex items-center justify-center shrink-0">
-            <Shield className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active Warnings</p>
-            <p className="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">{activeWarnings}</p>
-            <p className="text-[10px] text-slate-500 font-medium">Under 3 Tab Switches</p>
-          </div>
+        <div className="px-5 py-4">
+          <p className="text-xs text-slate-500">Active warnings</p>
+          <p className="text-2xl font-bold text-[#004f90] tabular-nums mt-1">{activeWarnings}</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Under 3 tab switches</p>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 shadow-2xs">
+      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search candidate name, roll number, department, or test title..."
+            placeholder="Search name, roll number, department, or assessment..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 transition-all outline-none"
+            className="w-full h-9 pl-9 pr-4 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#004f90] transition-colors"
           />
         </div>
 
         {/* Trigger Filter Tabs */}
-        <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto">
+        <div className="inline-flex items-center gap-1 flex-wrap bg-slate-100 border border-slate-200 p-0.5 rounded-lg">
           {[
-            { key: 'all', label: 'All Audit Records', count: logs.length },
-            { key: 'esc', label: 'ESC / Fullscreen Breaches', count: escAutoSubmits },
-            { key: 'timer', label: 'Timer Auto-Submitted', count: timerAutoSubmits },
-            { key: 'warning', label: 'Active Warnings', count: activeWarnings }
+            { key: 'all', label: 'All', count: logs.length },
+            { key: 'esc', label: 'Security', count: escAutoSubmits },
+            { key: 'timer', label: 'Timer', count: timerAutoSubmits },
+            { key: 'warning', label: 'Warnings', count: activeWarnings }
           ].map(tab => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setFilterTrigger(tab.key)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 tabular-nums ${
                 filterTrigger === tab.key
-                  ? 'bg-[#004f90] text-white shadow-2xs'
-                  : 'bg-slate-100/80 hover:bg-slate-200 text-slate-600'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <span>{tab.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-extrabold ${
-                filterTrigger === tab.key ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-              }`}>
+              <span className="text-[11px] font-mono text-slate-400">
                 {tab.count}
               </span>
             </button>
@@ -270,7 +241,7 @@ const ProctoringLogs = () => {
       </div>
 
       {/* Main Audit Feed List */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         {loading ? (
           <div className="py-24 text-center">
             <ClockLoader size="lg" color="#004f90" text="Synchronizing proctoring audit logs..." />

@@ -11,7 +11,7 @@ import UserList from '../components/admin/UserList.jsx';
 import ProctoringLogs from '../components/admin/ProctoringLogs.jsx';
 import CourseManagement from '../components/admin/CourseManagement.jsx';
 import api from '../utils/api.js';
-import { Clock, Edit3, Trash2, Copy, HelpCircle, GraduationCap, BookOpen, Eye, PlusCircle, AlertCircle, AlertTriangle, RefreshCw, X, ChevronDown, Search, Layers, ChevronLeft, ChevronRight, Menu } from 'lucide-react';
+import { Clock, Edit3, Trash2, Copy, HelpCircle, GraduationCap, BookOpen, Eye, PlusCircle, AlertCircle, AlertTriangle, RefreshCw, X, ChevronDown, Search, ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import ClockLoader from '../components/shared/ClockLoader.jsx';
@@ -180,72 +180,64 @@ const AdminDashboard = ({ tab }) => {
     );
   }
 
-  // Header titles mapping
+  // Breadcrumb label mapping
   const getHeaderTitle = () => {
-    switch(activeTab) {
-      case 'dashboard': return 'Dashboard Overview';
-      case 'students': return 'Student Management';
+    switch (activeTab) {
+      case 'dashboard': return 'Overview';
+      case 'students': return 'Students';
       case 'courses':
-      case 'cohorts': return 'Course Catalog & Track Management';
-      case 'users': return 'User Account Directory';
-      case 'tests': return 'Assessment Manager';
-      case 'proctoring': return 'Proctoring Monitor';
-      case 'create': return 'Create Assessment';
-      case 'edit': return 'Modify Assessment';
-      case 'questions': return 'Question Manager';
-      case 'results': return 'Submission Analytics';
-      default: return 'Faculty Control Center';
+      case 'cohorts': return 'Courses';
+      case 'users': return 'Users';
+      case 'tests': return 'Assessments';
+      case 'proctoring': return 'Proctoring';
+      case 'create': return 'Assessments / New';
+      case 'edit': return 'Assessments / Edit';
+      case 'questions': return 'Assessments / Questions';
+      case 'results': return 'Assessments / Results';
+      default: return 'Admin';
     }
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.45 }}
-      className="min-h-screen bg-[#f8fafc] flex font-sans overflow-hidden"
+      transition={{ duration: 0.25 }}
+      className="min-h-screen bg-[#f6f7f9] flex font-sans overflow-hidden"
     >
-      
       {/* Sidebar Column (Full Height) */}
-      <aside className="shrink-0 hidden md:block h-screen sticky top-0 z-50">
+      <div className="shrink-0 hidden md:block h-screen sticky top-0 z-50">
         <Sidebar />
-      </aside>
+      </div>
 
       {/* Main Workspace Frame */}
-      <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
-        
-        {/* Dynamic Header Bar matching mockup */}
-        <header className="bg-white/95 backdrop-blur-md border-b border-slate-100 h-16 w-full px-4 sm:px-8 flex items-center justify-between shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
-          <div className="flex items-center space-x-3">
+      <div className="flex-1 flex flex-col min-h-screen overflow-hidden min-w-0">
+        {/* Slim Breadcrumb Top Bar */}
+        <header className="bg-white border-b border-slate-200 h-14 w-full px-4 sm:px-8 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition cursor-pointer"
-              title="Toggle Navigation Menu"
+              className="md:hidden p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              aria-label="Toggle navigation menu"
             >
-              <Menu className="w-5 h-5 text-[#004f90]" />
+              <Menu className="w-5 h-5" />
             </button>
-            <span className="h-4.5 w-1.5 bg-[#004f90] rounded-full hidden sm:inline-block"></span>
-            <h1 className="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight font-poppins">
-              {getHeaderTitle()}
-            </h1>
+            <div className="flex items-center gap-2 text-xs text-slate-500 min-w-0">
+              <span className="hidden sm:inline">Admin</span>
+              <span className="hidden sm:inline text-slate-300">/</span>
+              <span className="font-semibold text-slate-800 truncate">{getHeaderTitle()}</span>
+            </div>
           </div>
 
-          <div className="flex items-center space-x-4">
-            {user?.role === 'admin' ? (
-              <span className="font-extrabold text-xs sm:text-base tracking-widest text-[#004f90] uppercase font-mono select-none">
-                ADMIN
-              </span>
-            ) : user?.role === 'trainer' ? (
-              <span className="font-bold text-xs sm:text-base text-slate-800 tracking-tight select-none">
-                <span className="text-[#004f90] font-black">{user?.name || 'Trainer'}</span>{' '}
-                <span className="text-slate-500 font-semibold hidden sm:inline">(Trainer)</span>
-              </span>
-            ) : (
-              <span className="font-bold text-xs sm:text-base text-slate-800 select-none">
-                {user?.name}
-              </span>
-            )}
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="hidden sm:inline text-slate-500 truncate max-w-[180px]">
+              {user?.email || user?.name}
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 font-medium capitalize">
+              {user?.role === 'admin' ? 'Admin' : 'Trainer'}
+            </span>
           </div>
         </header>
 
@@ -258,22 +250,23 @@ const AdminDashboard = ({ tab }) => {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[4000] md:hidden cursor-pointer"
+                className="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] z-[4000] md:hidden cursor-pointer"
               />
               <motion.div
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-                className="fixed top-0 bottom-0 left-0 w-64 bg-white z-[4100] md:hidden shadow-2xl overflow-y-auto flex flex-col justify-between"
+                transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+                className="fixed top-0 bottom-0 left-0 w-60 bg-white z-[4100] md:hidden shadow-xl overflow-y-auto flex flex-col justify-between"
               >
-                <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-                  <img src="/logo.png" alt="SDLC Logo" className="h-8 w-auto object-contain" />
+                <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
+                  <img src="/logo.png" alt="SDLC Logo" className="h-7 w-auto object-contain" />
                   <button
+                    type="button"
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
                 <div
@@ -296,7 +289,7 @@ const AdminDashboard = ({ tab }) => {
         </AnimatePresence>
 
         {/* Content Workspace Panel */}
-        <main className="flex-1 p-6 md:p-8 overflow-y-auto max-h-[calc(100vh-4rem)] bg-[#f8fafc]">
+        <main className="flex-1 p-5 sm:p-7 overflow-y-auto max-h-[calc(100vh-3.5rem)] bg-[#f6f7f9]">
           
           {/* Subview Swappers */}
           {activeTab === 'dashboard' && (
@@ -378,122 +371,109 @@ const AdminDashboard = ({ tab }) => {
               <div className="space-y-5 animate-fadeIn font-sans text-left pb-10">
                 
                 {/* Clean Header Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight font-poppins flex items-center gap-2">
-                      <span>Manage Assessments</span>
+                    <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                      Assessments
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-                      Create, configure, schedule, and evaluate exam papers for College and SDLC candidates.
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Create, schedule, and review exam papers for College and SDLC cohorts.
                     </p>
                   </div>
-                  
-                  <div className="flex items-center gap-2.5 shrink-0">
+
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
+                      type="button"
                       onClick={fetchTestsList}
-                      className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 p-2.5 rounded-xl transition cursor-pointer shadow-2xs"
-                      title="Refresh Assessments List"
+                      className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-lg transition-colors cursor-pointer"
+                      title="Refresh assessments"
                     >
-                      <RefreshCw className="h-4 w-4" />
+                      <RefreshCw className={`h-4 w-4 ${loadingTests ? 'animate-spin' : ''}`} />
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => {
                         setSelectedTest(null);
                         setActiveTab('create');
                       }}
-                      className="bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs hover:shadow-xs transition active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                      className="bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold px-3.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <PlusCircle className="h-4 w-4" />
-                      <span>Create Test</span>
+                      <span>Create test</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Quick Telemetry Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
-                    <div>
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Tests</span>
-                      <p className="text-2xl font-extrabold text-slate-900 font-poppins mt-0.5">{tests.length}</p>
-                    </div>
-                    <div className="h-10 w-10 bg-slate-50 text-slate-600 rounded-xl flex items-center justify-center border border-slate-100">
-                      <Layers className="h-5 w-5" />
-                    </div>
+                {/* Divided Stat Strip */}
+                <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-3 divide-x divide-slate-100">
+                  <div className="px-5 py-3.5">
+                    <span className="text-xs text-slate-500 block">Total</span>
+                    <span className="text-xl font-bold text-slate-900 tabular-nums mt-0.5 block">{tests.length}</span>
                   </div>
-
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
-                    <div>
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">College Exams</span>
-                      <p className="text-2xl font-extrabold text-[#004f90] font-poppins mt-0.5">{collegeCount}</p>
-                    </div>
-                    <div className="h-10 w-10 bg-blue-50 text-[#004f90] rounded-xl flex items-center justify-center border border-blue-100">
-                      <GraduationCap className="h-5 w-5" />
-                    </div>
+                  <div className="px-5 py-3.5">
+                    <span className="text-xs text-slate-500 block">College</span>
+                    <span className="text-xl font-bold text-[#004f90] tabular-nums mt-0.5 block">{collegeCount}</span>
                   </div>
-
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
-                    <div>
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">SDLC Exams</span>
-                      <p className="text-2xl font-extrabold text-[#F7931A] font-poppins mt-0.5">{instituteCount}</p>
-                    </div>
-                    <div className="h-10 w-10 bg-orange-50 text-[#F7931A] rounded-xl flex items-center justify-center border border-orange-100">
-                      <BookOpen className="h-5 w-5" />
-                    </div>
+                  <div className="px-5 py-3.5">
+                    <span className="text-xs text-slate-500 block">SDLC Institute</span>
+                    <span className="text-xl font-bold text-amber-700 tabular-nums mt-0.5 block">{instituteCount}</span>
                   </div>
                 </div>
 
                 {/* Search & Filter Toolbar */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-                  {/* Track Segmented Pills */}
-                  <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 shrink-0 overflow-x-auto">
+                <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  {/* Track Segmented Control */}
+                  <div className="inline-flex bg-slate-100 border border-slate-200 p-0.5 rounded-lg shrink-0 self-start md:self-auto">
                     <button
+                      type="button"
                       onClick={() => { setTestsTrackFilter('all'); setTestsPage(1); }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shrink-0 ${
+                      className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer tabular-nums ${
                         testsTrackFilter === 'all'
-                          ? 'bg-white text-slate-900 shadow-2xs border border-slate-200/80'
+                          ? 'bg-white text-slate-900 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       All ({tests.length})
                     </button>
                     <button
+                      type="button"
                       onClick={() => { setTestsTrackFilter('college'); setTestsPage(1); }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                      className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer tabular-nums ${
                         testsTrackFilter === 'college'
-                          ? 'bg-[#004f90] text-white shadow-2xs'
+                          ? 'bg-white text-[#004f90] shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      <GraduationCap className="w-3.5 h-3.5" />
-                      <span>College ({collegeCount})</span>
+                      College ({collegeCount})
                     </button>
                     <button
+                      type="button"
                       onClick={() => { setTestsTrackFilter('institute'); setTestsPage(1); }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                      className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer tabular-nums ${
                         testsTrackFilter === 'institute'
-                          ? 'bg-[#F7931A] text-white shadow-2xs'
+                          ? 'bg-white text-amber-700 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      <span>SDLC ({instituteCount})</span>
+                      SDLC ({instituteCount})
                     </button>
                   </div>
 
                   {/* Search and Status filter */}
                   <div className="flex items-center gap-2.5 flex-1 max-w-xl">
                     <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         value={testsSearch}
                         onChange={(e) => { setTestsSearch(e.target.value); setTestsPage(1); }}
-                        placeholder="Search assessments by title, subject, cohort..."
-                        className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 focus:border-[#004f90] focus:bg-white rounded-xl text-xs font-medium text-slate-800 outline-none transition"
+                        placeholder="Search by title, subject, or cohort..."
+                        className="w-full h-9 pl-9 pr-8 bg-slate-50 border border-slate-200 focus:border-[#004f90] focus:bg-white rounded-lg text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-colors"
                       />
                       {testsSearch && (
                         <button
+                          type="button"
                           onClick={() => setTestsSearch('')}
                           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                         >
@@ -506,9 +486,9 @@ const AdminDashboard = ({ tab }) => {
                       <select
                         value={testsStatusFilter}
                         onChange={(e) => { setTestsStatusFilter(e.target.value); setTestsPage(1); }}
-                        className="bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-xl h-9 pl-3 pr-8 text-xs font-semibold text-slate-700 outline-none cursor-pointer appearance-none"
+                        className="bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] rounded-lg h-9 pl-3 pr-8 text-xs font-medium text-slate-700 outline-none cursor-pointer appearance-none"
                       >
-                        <option value="all">All Status</option>
+                        <option value="all">All status</option>
                         <option value="active">Active</option>
                         <option value="draft">Draft</option>
                         <option value="ended">Ended</option>
@@ -519,7 +499,7 @@ const AdminDashboard = ({ tab }) => {
                 </div>
 
                 {/* Table Container */}
-                <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                   {loadingTests ? (
                     <div className="py-24 text-center flex flex-col items-center justify-center">
                       <ClockLoader size="lg" color="#004f90" text="Loading assessments schedule..." />
@@ -545,10 +525,10 @@ const AdminDashboard = ({ tab }) => {
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                          <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
-                            <th className="py-3 px-4">Assessment Details</th>
-                            <th className="py-3 px-4">Target Cohort</th>
-                            <th className="py-3 px-4 text-center">Specs</th>
+                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-xs">
+                            <th className="py-3 px-4">Assessment</th>
+                            <th className="py-3 px-4">Audience</th>
+                            <th className="py-3 px-4 text-center">Details</th>
                             <th className="py-3 px-4 text-center">Status</th>
                             <th className="py-3 px-4 text-right">Actions</th>
                           </tr>
@@ -633,17 +613,17 @@ const AdminDashboard = ({ tab }) => {
                                 {/* Status Pill */}
                                 <td className="py-3.5 px-4 text-center">
                                   {liveStatus === 'active' ? (
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                       <span>Active</span>
                                     </span>
                                   ) : liveStatus === 'draft' ? (
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80">
+                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
                                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                       <span>Draft</span>
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
                                       <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                                       <span>Ended</span>
                                     </span>

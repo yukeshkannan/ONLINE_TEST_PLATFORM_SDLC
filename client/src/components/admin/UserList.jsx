@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Search, ChevronLeft, ChevronRight, X, UserPlus, Check, Trash2, 
-  Shield, Mail, ChevronDown, RefreshCw, Users, ShieldCheck, KeyRound, 
-  AlertTriangle, PlusCircle, Sparkles 
+import {
+  Search, ChevronLeft, ChevronRight, X, UserPlus, Check, Trash2,
+  Shield, Mail, RefreshCw, KeyRound
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ClockLoader from '../shared/ClockLoader.jsx';
@@ -131,68 +130,57 @@ const UserList = () => {
     <div className="space-y-5 font-sans text-left pb-10 relative animate-fadeIn">
       
       {/* Title Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight font-poppins flex items-center gap-2">
-            <span>User Management Directory</span>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            Users
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-            Register and manage trainer accounts and portal access privileges.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Manage trainer accounts and portal access privileges.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={fetchUsers}
-            className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 p-2.5 rounded-xl transition cursor-pointer shadow-2xs"
-            title="Refresh Directory"
+            className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-lg transition-colors cursor-pointer"
+            title="Refresh directory"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs hover:shadow-xs transition active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+            className="bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold px-3.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <UserPlus className="h-4 w-4" />
-            <span>Add Trainer Account</span>
+            <span>Add trainer</span>
           </button>
         </div>
       </div>
 
-      {/* Top Stat Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Trainers</span>
-            <p className="text-2xl font-extrabold text-slate-900 font-poppins mt-0.5">{totalTrainersCount}</p>
-          </div>
-          <div className="h-10 w-10 bg-blue-50 text-[#004f90] rounded-xl flex items-center justify-center border border-blue-100">
-            <Users className="h-5 w-5" />
-          </div>
+      {/* Divided Stat Strip */}
+      <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-2 divide-x divide-slate-100">
+        <div className="px-5 py-3.5">
+          <span className="text-xs text-slate-500 block">Total trainers</span>
+          <p className="text-xl font-bold text-slate-900 tabular-nums mt-0.5">{totalTrainersCount}</p>
         </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Faculty & Staff</span>
-            <p className="text-2xl font-extrabold text-emerald-600 font-poppins mt-0.5">{totalTrainersCount}</p>
-          </div>
-          <div className="h-10 w-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center border border-emerald-100">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
+        <div className="px-5 py-3.5">
+          <span className="text-xs text-slate-500 block">Active accounts</span>
+          <p className="text-xl font-bold text-emerald-700 tabular-nums mt-0.5">{totalTrainersCount}</p>
         </div>
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search staff by name or email address..."
+            placeholder="Search staff by name or email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 focus:border-[#004f90] focus:bg-white rounded-xl text-xs font-medium text-slate-800 outline-none transition"
+            className="w-full h-9 pl-9 pr-8 bg-slate-50 border border-slate-200 focus:border-[#004f90] focus:bg-white rounded-lg text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-colors"
           />
           {searchTerm && (
             <button
@@ -204,15 +192,13 @@ const UserList = () => {
           )}
         </div>
 
-        <div className="flex items-center gap-2 self-end md:self-auto">
-          <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/60">
-            Showing {filteredUsers.length} of {totalTrainersCount} Members
-          </span>
-        </div>
+        <span className="text-xs text-slate-500 tabular-nums self-end md:self-auto">
+          {filteredUsers.length} of {totalTrainersCount} members
+        </span>
       </div>
 
       {/* Roster Table Container */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         {loading ? (
           <div className="py-24 text-center flex flex-col items-center justify-center">
             <ClockLoader size="lg" color="#004f90" text="Loading staff directory..." />
@@ -221,25 +207,24 @@ const UserList = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
-                  <th className="py-3.5 px-4">Staff Member</th>
-                  <th className="py-3.5 px-4">Email Address</th>
-                  <th className="py-3.5 px-4 text-center">Access Privilege</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                  <th className="py-3 px-4">Staff member</th>
+                  <th className="py-3 px-4">Email</th>
+                  <th className="py-3 px-4 text-center">Role</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="py-16 text-center text-slate-400 space-y-2">
-                      <Users className="h-8 w-8 text-slate-300 mx-auto" />
-                      <p className="font-bold text-slate-700">No staff accounts found.</p>
+                    <td colSpan="4" className="py-14 text-center text-slate-400 space-y-2">
+                      <p className="font-semibold text-slate-700">No staff accounts found.</p>
                       {searchTerm && (
                         <button
                           onClick={() => setSearchTerm('')}
-                          className="text-xs font-semibold text-[#004f90] hover:underline cursor-pointer"
+                          className="text-xs font-medium text-[#004f90] hover:underline cursor-pointer"
                         >
-                          Clear Search Filter
+                          Clear search
                         </button>
                       )}
                     </td>
