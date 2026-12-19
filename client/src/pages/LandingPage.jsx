@@ -1,88 +1,23 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  ShieldCheck, 
-  Lock, 
-  Zap, 
-  Wifi, 
-  BarChart3, 
-  Layers, 
-  CheckCircle2, 
-  Clock, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  Send,
-  Award,
-  Users,
-  Check,
+import {
+  ArrowRight,
   ShieldAlert,
-  GraduationCap,
-  Sparkles,
-  ExternalLink
+  Wifi,
+  Zap,
+  Layers,
+  Check,
+  Clock,
+  MapPin,
+  Phone,
+  Mail,
+  Send
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import MainNavbar from '../components/shared/MainNavbar.jsx';
 import Footer from '../components/shared/Footer.jsx';
-
-// Scroll-triggered Animated Number Counter Component
-const AnimatedCounter = ({ target, duration = 1800, prefix = '', suffix = '', decimals = 0 }) => {
-  const [count, setCount] = useState(0);
-  const [hasAnimated, setHasAnimated] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasAnimated) {
-          setHasAnimated(true);
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => observer.disconnect();
-  }, [hasAnimated]);
-
-  useEffect(() => {
-    if (!hasAnimated) return;
-
-    const end = Number.parseFloat(target);
-    const startTime = performance.now();
-
-    const updateCounter = (currentTime) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const easeOut = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      const current = easeOut * end;
-      
-      setCount(current);
-
-      if (progress < 1) {
-        requestAnimationFrame(updateCounter);
-      } else {
-        setCount(end);
-      }
-    };
-
-    requestAnimationFrame(updateCounter);
-  }, [hasAnimated, target, duration]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {prefix}
-      {decimals > 0 ? count.toFixed(decimals) : Math.floor(count).toLocaleString()}
-      {suffix}
-    </span>
-  );
-};
 
 const LandingPage = ({ onEnterPortal }) => {
   const { isAuthenticated, user } = useAuth();
@@ -99,7 +34,7 @@ const LandingPage = ({ onEnterPortal }) => {
   const handleContactSubmit = async (e) => {
     e.preventDefault();
     setSendingMessage(true);
-    const loadingToast = toast.loading("Sending your message...");
+    const loadingToast = toast.loading('Sending your message...');
     try {
       const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
       const response = await fetch(`${baseUrl}/contact`, {
@@ -109,17 +44,24 @@ const LandingPage = ({ onEnterPortal }) => {
         },
         body: JSON.stringify(contactForm)
       });
-      
+
       const responseData = await response.json();
       if (response.ok && responseData.success) {
-        toast.success(`Thank you, ${contactForm.name}. Your message has been received successfully.`, { id: loadingToast });
+        toast.success(
+          `Thank you, ${contactForm.name}. Your message has been received.`,
+          { id: loadingToast }
+        );
         setContactForm({ name: '', email: '', message: '' });
       } else {
-        toast.error(responseData.message || "Unable to send message. Please try again later.", { id: loadingToast });
+        toast.error(responseData.message || 'Unable to send message. Please try again later.', {
+          id: loadingToast
+        });
       }
     } catch (error) {
-      console.error("Error submitting contact form:", error);
-      toast.error("Network error. Please check your connection and try again.", { id: loadingToast });
+      console.error('Error submitting contact form:', error);
+      toast.error('Network error. Please check your connection and try again.', {
+        id: loadingToast
+      });
     } finally {
       setSendingMessage(false);
     }
@@ -127,463 +69,381 @@ const LandingPage = ({ onEnterPortal }) => {
 
   useEffect(() => {
     if (location.state?.openLogin) {
-      Promise.resolve(navigate('/login', { replace: true })).catch((err) => console.error('Navigation error:', err));
+      Promise.resolve(navigate('/login', { replace: true })).catch((err) =>
+        console.error('Navigation error:', err)
+      );
     }
   }, [location, navigate]);
 
   const handleStartExam = () => {
     if (isAuthenticated && user?.role === 'student') {
-      Promise.resolve(navigate('/student/dashboard')).catch((err) => console.error('Navigation error:', err));
+      Promise.resolve(navigate('/student/dashboard')).catch((err) =>
+        console.error('Navigation error:', err)
+      );
+    } else if (isAuthenticated && (user?.role === 'admin' || user?.role === 'trainer')) {
+      Promise.resolve(navigate('/admin/dashboard')).catch((err) =>
+        console.error('Navigation error:', err)
+      );
     } else {
-      Promise.resolve(navigate('/login')).catch((err) => console.error('Navigation error:', err));
+      Promise.resolve(navigate('/login')).catch((err) =>
+        console.error('Navigation error:', err)
+      );
     }
   };
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-[#F7931A]/20 selection:text-slate-900 relative overflow-x-hidden"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="min-h-screen bg-[#f6f7f9] text-slate-900 font-sans overflow-x-hidden"
     >
       <MainNavbar onEnterPortal={onEnterPortal} />
 
-      <main className="relative">
-        
-        {/* Background Ambient Gradient Glows */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[700px] pointer-events-none -z-10 overflow-hidden">
-          <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] bg-[#004f90]/10 rounded-full blur-3xl"></div>
-          <div className="absolute top-20 right-1/4 w-[450px] h-[450px] bg-[#F7931A]/10 rounded-full blur-3xl"></div>
-        </div>
-
-        {/* ========================================================= */}
-        {/* SECTION 1: HERO SECTION (Clean, Centered, 100vh Full Fold)*/}
-        {/* ========================================================= */}
-        <section className="relative min-h-[calc(100vh-80px)] flex flex-col justify-center items-center pt-28 sm:pt-36 pb-20 overflow-hidden">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12 w-full text-center my-auto space-y-8">
-            
-            {/* Main Headline */}
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="font-poppins text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-black leading-[1.08] text-slate-900 tracking-tight"
-            >
-              Conduct Exams. <br />
-              <span className="bg-gradient-to-r from-[#004f90] via-blue-600 to-[#F7931A] bg-clip-text text-transparent">
-                Evaluate Smarter.
-              </span>
-            </motion.h1>
-            
-            {/* Subtitle */}
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="text-base sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal"
-            >
-              A high-integrity online examination platform built for colleges and training institutes to administer secure MCQ assessments with zero-latency grading and tamper-proof proctoring.
-            </motion.p>
-            
-            {/* Centered Dual Action Buttons */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2"
-            >
-              <button 
-                onClick={handleStartExam}
-                className="w-full sm:w-auto bg-gradient-to-r from-[#004f90] to-blue-700 hover:from-[#003c6e] hover:to-blue-800 text-white px-8 py-4 rounded-xl font-extrabold text-base shadow-lg shadow-[#004f90]/25 transition-all transform hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer flex items-center justify-center space-x-2.5"
-              >
-                <span>Launch Assessment Portal</span>
-                <ArrowRight className="h-5 w-5" />
-              </button>
-
-              <Link 
-                to="/about"
-                className="w-full sm:w-auto border border-slate-200/90 bg-white/90 hover:bg-white text-slate-700 px-7 py-4 rounded-xl font-bold text-base transition-all shadow-xs text-center flex items-center justify-center cursor-pointer hover:border-slate-300"
-              >
-                <span>Explore Features</span>
-              </Link>
-            </motion.div>
-
-            {/* Centered Trust Indicators */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="pt-6 flex flex-wrap items-center justify-center gap-y-3 gap-x-8 text-xs sm:text-sm text-slate-500 font-medium"
-            >
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4.5 w-4.5 text-emerald-600 shrink-0" />
-                <span>Zero-Tolerance Anti-Cheat</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Zap className="h-4.5 w-4.5 text-[#F7931A] shrink-0" />
-                <span>Instant Score Evaluation</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Wifi className="h-4.5 w-4.5 text-[#004f90] shrink-0" />
-                <span>Offline Resilient Auto-Sync</span>
-              </div>
-            </motion.div>
-
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* SECTION 2: FLOATING STATS BAR (Revealed on Scroll)        */}
-        {/* ========================================================= */}
-        <section className="py-16 md:py-20 relative z-20">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16">
-            <div className="bg-white/95 border border-slate-200/90 rounded-3xl p-7 sm:p-10 shadow-xl shadow-slate-200/40 backdrop-blur-xl grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-              
-              <div className="space-y-1">
-                <div className="font-poppins text-2xl sm:text-3xl lg:text-4xl font-black text-[#004f90]">
-                  <AnimatedCounter target={1000} suffix="+" />
-                </div>
-                <div className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wide">Candidate Assessments</div>
+      <main>
+        {/* HERO: Left-aligned editorial copy + realistic exam console preview */}
+        <section className="pt-28 pb-16 sm:pt-32 sm:pb-24 border-b border-slate-200 bg-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6 text-left">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#004f90]" />
+                <span>SDLC Assessment Platform</span>
               </div>
 
-              <div className="space-y-1 border-l border-slate-100 pl-4 md:pl-0">
-                <div className="font-poppins text-2xl sm:text-3xl lg:text-4xl font-black text-[#F7931A]">
-                  <AnimatedCounter target={100} suffix="%" />
-                </div>
-                <div className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wide">Instant Auto-Grading</div>
-              </div>
+              <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-bold text-slate-900 tracking-tight leading-[1.12]">
+                Online MCQ exams built for colleges and training batches.
+              </h1>
 
-              <div className="space-y-1 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0">
-                <div className="font-poppins text-2xl sm:text-3xl lg:text-4xl font-black text-emerald-600">
-                  <AnimatedCounter target={99.9} decimals={1} suffix="%" />
-                </div>
-                <div className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wide">Anti-Cheat Integrity</div>
-              </div>
-
-              <div className="space-y-1 border-t md:border-t-0 border-l border-slate-100 pt-4 md:pt-0 pl-4 md:pl-0">
-                <div className="font-poppins text-2xl sm:text-3xl lg:text-4xl font-black text-slate-800">
-                  <AnimatedCounter target={50} suffix="+" />
-                </div>
-                <div className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wide">College & Institute Cohorts</div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* SECTION 3: BENTO GRID - ENTERPRISE CAPABILITIES            */}
-        {/* ========================================================= */}
-        <section className="py-20 sm:py-28 relative" id="features">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16">
-            
-            {/* Section Header */}
-            <div className="text-center max-w-2xl mx-auto space-y-3 mb-14">
-              <h2 className="font-poppins text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-                Engineered for Integrity, Speed & Scale.
-              </h2>
-              <p className="text-sm sm:text-base text-slate-500 leading-relaxed font-normal">
-                Everything educators and corporate trainers need to manage candidate cohorts, conduct secure examinations, and generate deep actionable analytics.
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                Administer timed department tests and SDLC batch evaluations in one place — with fullscreen monitoring, local answer backup, and instant result sheets.
               </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleStartExam}
+                  className="bg-[#004f90] hover:bg-[#003c6e] text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Open assessment portal</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <Link
+                  to="/admin/login"
+                  className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-medium transition-colors text-center"
+                >
+                  Faculty & admin login
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  Fullscreen lockdown
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  Offline answer backup
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  CSV & Excel exports
+                </span>
+              </div>
             </div>
 
-            {/* Bento Grid Layout (4 Cards) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              
-              {/* Card 1 (Large - 2 Columns): Zero-Tolerance Proctoring */}
-              <div className="md:col-span-2 bg-white border border-slate-200/90 rounded-3xl p-7 sm:p-9 shadow-sm hover:shadow-xl transition-all duration-300 relative overflow-hidden flex flex-col justify-between group">
-                <div className="space-y-4 z-10 max-w-xl text-left">
-                  <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center">
-                    <ShieldAlert className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-poppins text-xl sm:text-2xl font-black text-slate-900">
-                      Zero-Tolerance Proctoring & Integrity Shield
-                    </h3>
-                    <p className="text-slate-500 text-sm sm:text-base leading-relaxed mt-2">
-                      Strict fullscreen lockdown, multi-monitor restriction, and real-time tab switch tracking with automated 3-warning enforcement. Exams auto-submit upon security breach with comprehensive audit logs.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Visual Widget inside Card 1 */}
-                <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Fullscreen Lock</span>
-                    <span className="text-xs font-black text-slate-800 flex items-center gap-1.5 mt-0.5">
-                      <Lock className="h-3.5 w-3.5 text-blue-600" /> Active Focus
-                    </span>
-                  </div>
-                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Tab Switch Guard</span>
-                    <span className="text-xs font-black text-slate-800 flex items-center gap-1.5 mt-0.5">
-                      <ShieldAlert className="h-3.5 w-3.5 text-amber-500" /> Max 3 Warnings
-                    </span>
-                  </div>
-                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Audit Trail</span>
-                    <span className="text-xs font-black text-slate-800 flex items-center gap-1.5 mt-0.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Time-Stamped
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: Network Resilient Auto-Save */}
-              <div className="bg-white border border-slate-200/90 rounded-3xl p-7 sm:p-9 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group text-left">
-                <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-[#004f90] flex items-center justify-center">
-                    <Wifi className="h-6 w-6" />
-                  </div>
-                  <h3 className="font-poppins text-xl font-black text-slate-900">
-                    Dropout & Offline Resilience
-                  </h3>
-                  <p className="text-slate-500 text-sm leading-relaxed">
-                    Student responses are cached securely in local memory. If college lab WiFi drops, candidate progress is preserved with zero loss, auto-syncing seamlessly on reconnect.
-                  </p>
-                </div>
-
-                <div className="mt-6 bg-emerald-50 border border-emerald-200/80 p-3 rounded-xl flex items-center space-x-2.5 text-xs text-emerald-800 font-bold">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>Continuous Local Auto-Save Active</span>
-                </div>
-              </div>
-
-              {/* Card 3: Automated Instant Evaluation */}
-              <div className="bg-white border border-slate-200/90 rounded-3xl p-7 sm:p-9 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group text-left">
-                <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 text-[#F7931A] flex items-center justify-center">
-                    <Zap className="h-6 w-6" />
-                  </div>
-                  <h3 className="font-poppins text-xl font-black text-slate-900">
-                    Instant Auto-Grading Matrix
-                  </h3>
-                  <p className="text-slate-500 text-sm leading-relaxed">
-                    Zero manual paper checking. Test scores, pass/fail clearances, subject breakdowns, and percentile rankings generate the exact millisecond a student submits.
-                  </p>
-                </div>
-
-                <div className="mt-6 bg-slate-50 border border-slate-200/80 p-3 rounded-xl flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-700">Evaluation Speed:</span>
-                  <span className="font-mono font-black text-[#F7931A]">&lt; 0.05 seconds</span>
-                </div>
-              </div>
-
-              {/* Card 4 (Large - 2 Columns): Dual Track Architecture */}
-              <div className="md:col-span-2 bg-white border border-slate-200/90 rounded-3xl p-7 sm:p-9 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group text-left">
-                <div className="space-y-4 max-w-xl">
-                  <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 text-purple-600 flex items-center justify-center">
-                    <Layers className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-poppins text-xl sm:text-2xl font-black text-slate-900">
-                      College & SDLC Institute Dual-Track Control
-                    </h3>
-                    <p className="text-slate-500 text-sm sm:text-base leading-relaxed mt-2">
-                      Tailored cohort mapping designed specifically for academic institutions. Assign assessments precisely by Department, Academic Year, and Batch, or manage corporate training tracks with customized passing criteria.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center gap-3">
-                  <span className="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
-                    🎓 College Cohorts (Dept / Batch / Year)
-                  </span>
-                  <span className="px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-[#004f90]">
-                    🏢 SDLC Trainee Track
-                  </span>
-                  <span className="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-700">
-                    📊 Downloadable CSV Reports
-                  </span>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* SECTION 4: 3-STEP SEAMLESS WORKFLOW                       */}
-        {/* ========================================================= */}
-        <section className="py-16 sm:py-24 bg-white border-y border-slate-200/80">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16">
-            
-            <div className="text-center max-w-2xl mx-auto space-y-2 mb-14">
-              <h2 className="font-poppins text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                How the Platform Works
-              </h2>
-              <p className="text-sm text-slate-500">
-                Frictionless experience for both candidates and assessment administrators.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-              
-              {/* Step 1 */}
-              <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 sm:p-7 space-y-4 text-left relative">
-                <span className="font-poppins text-3xl font-black text-[#004f90]/20 absolute top-5 right-6">01</span>
-                <div className="h-10 w-10 rounded-xl bg-[#004f90] text-white flex items-center justify-center font-bold text-sm">
-                  1
-                </div>
-                <h4 className="font-poppins text-lg font-black text-slate-800">Clearance & Entry</h4>
-                <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
-                  Candidate logs in with authorized Roll Number / ID. System clears security protocols and preloads question papers.
-                </p>
-              </div>
-
-              {/* Step 2 */}
-              <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 sm:p-7 space-y-4 text-left relative">
-                <span className="font-poppins text-3xl font-black text-[#F7931A]/25 absolute top-5 right-6">02</span>
-                <div className="h-10 w-10 rounded-xl bg-[#F7931A] text-white flex items-center justify-center font-bold text-sm">
-                  2
-                </div>
-                <h4 className="font-poppins text-lg font-black text-slate-800">Secure Assessment</h4>
-                <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
-                  Fullscreen mode engages with active timer countdown, randomized question sequence, and local auto-save protection.
-                </p>
-              </div>
-
-              {/* Step 3 */}
-              <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 sm:p-7 space-y-4 text-left relative">
-                <span className="font-poppins text-3xl font-black text-emerald-600/20 absolute top-5 right-6">03</span>
-                <div className="h-10 w-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
-                  3
-                </div>
-                <h4 className="font-poppins text-lg font-black text-slate-800">Instant Evaluation</h4>
-                <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
-                  System grades responses against answer keys, logs security records, and presents instant scorecards & administrative rankings.
-                </p>
-              </div>
-
-            </div>
-
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* SECTION 5: CONTACT & QUICK ACCESS CARD                    */}
-        {/* ========================================================= */}
-        <section className="py-20 sm:py-28 relative" id="contact">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16">
-            
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-8 sm:p-12 shadow-xl shadow-slate-200/40 grid grid-cols-1 lg:grid-cols-12 gap-10">
-              
-              {/* Left Column: Direct Info */}
-              <div className="lg:col-span-5 space-y-7 text-left">
-                <div className="space-y-2">
-                  <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#004f90] text-[11px] font-bold uppercase tracking-wider">
-                    <span>Contact Head Office</span>
-                  </div>
-                  <h3 className="font-poppins text-2xl sm:text-3xl font-black text-slate-900">
-                    Have Questions? Let's Connect.
-                  </h3>
-                  <p className="text-slate-500 text-sm leading-relaxed">
-                    Have inquiries regarding institutional onboarding, custom assessment batches, or technical support? Our team is here to assist.
-                  </p>
-                </div>
-
-                <div className="space-y-4 text-sm text-slate-600">
-                  <div className="flex items-start space-x-3.5">
-                    <div className="h-9 w-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-[#004f90] shrink-0 mt-0.5">
-                      <MapPin className="h-4.5 w-4.5" />
+            {/* Realistic Static Exam Console Preview (no blobs, no abstract graphics) */}
+            <div className="lg:col-span-6">
+              <div className="bg-[#f6f7f9] border border-slate-200 rounded-xl p-3 sm:p-4 shadow-sm">
+                <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                  {/* Mock Exam Header */}
+                  <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-slate-400 block leading-none">In progress</span>
+                      <span className="text-xs font-semibold text-slate-900 truncate block mt-0.5">
+                        Data Structures — Mid-Term
+                      </span>
                     </div>
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 text-xs font-mono font-semibold text-slate-800 tabular-nums shrink-0">
+                      <Clock className="w-3 h-3 text-[#004f90]" />
+                      <span>24:18</span>
+                    </div>
+                  </div>
+
+                  {/* Mock Question Body */}
+                  <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div className="sm:col-span-8 space-y-3 text-left">
+                      <div className="flex items-center justify-between text-[11px] text-slate-500">
+                        <span className="font-medium tabular-nums">Question 4 of 20</span>
+                        <span className="bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded font-medium text-slate-700">
+                          1 Mark
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-[13px] font-medium text-slate-900 leading-relaxed">
+                        Which HTTP method is defined as idempotent according to RFC 9110?
+                      </p>
+                      <div className="space-y-1.5">
+                        {[
+                          { label: 'A', text: 'POST', selected: false },
+                          { label: 'B', text: 'PUT', selected: true },
+                          { label: 'C', text: 'CONNECT', selected: false },
+                          { label: 'D', text: 'None of these', selected: false }
+                        ].map((opt) => (
+                          <div
+                            key={opt.label}
+                            className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md border text-xs ${
+                              opt.selected
+                                ? 'bg-[#eff6ff] border-[#004f90] text-slate-900 font-medium'
+                                : 'bg-white border-slate-200 text-slate-600'
+                            }`}
+                          >
+                            <span
+                              className={`w-5 h-5 rounded font-mono text-[10px] font-semibold flex items-center justify-center shrink-0 ${
+                                opt.selected
+                                  ? 'bg-[#004f90] text-white'
+                                  : 'bg-slate-100 text-slate-500 border border-slate-200'
+                              }`}
+                            >
+                              {opt.label}
+                            </span>
+                            <span>{opt.text}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Mock Navigator Grid */}
+                    <div className="hidden sm:block sm:col-span-4 border-l border-slate-100 pl-4 space-y-2.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-slate-700">Questions</span>
+                        <span className="text-slate-400 font-mono tabular-nums">7/20</span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {Array.from({ length: 12 }, (_, idx) => {
+                          const num = idx + 1;
+                          let cls = 'bg-white border-slate-200 text-slate-500';
+                          if (num === 4) cls = 'bg-[#eff6ff] border-[#004f90] text-[#004f90] font-semibold';
+                          else if (num === 6) cls = 'bg-amber-50 border-amber-300 text-amber-800';
+                          else if (num <= 7) cls = 'bg-emerald-50 border-emerald-200 text-emerald-700';
+                          return (
+                            <span
+                              key={num}
+                              className={`h-6 rounded border text-[10px] font-mono tabular-nums flex items-center justify-center ${cls}`}
+                            >
+                              {num}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <p className="text-[10px] text-slate-400 pt-1 leading-snug">
+                        Keyboard: A–D select, arrows navigate, F flag.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CAPABILITIES: Clean hairline 2x2 grid */}
+        <section className="py-16 sm:py-20 bg-[#f6f7f9]" id="features">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="max-w-xl text-left space-y-2">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                What the platform handles
+              </h2>
+              <p className="text-sm text-slate-600">
+                Practical controls for running department exams and institute batch tests without spreadsheets or paper grading.
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 overflow-hidden">
+              {[
+                {
+                  icon: ShieldAlert,
+                  title: 'Proctored exam sessions',
+                  body: 'Fullscreen enforcement with timestamped tab-switch logs. Three violations auto-submit the paper, and admins can clear attempts for authorized retakes.'
+                },
+                {
+                  icon: Wifi,
+                  title: 'Resilient to connection drops',
+                  body: 'Answers stay cached locally in the browser as students work. If lab Wi-Fi drops, responses remain intact until connectivity returns.'
+                },
+                {
+                  icon: Zap,
+                  title: 'Instant scoring & reports',
+                  body: 'Automatic grading against answer keys the moment a test ends. Review question breakdowns on screen or export multi-sheet Excel and CSV reports.'
+                },
+                {
+                  icon: Layers,
+                  title: 'Separate college & SDLC tracks',
+                  body: 'Manage college departments, academic years, and batches alongside SDLC training courses and branch centers inside one admin panel.'
+                }
+              ].map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className={`p-6 sm:p-7 text-left space-y-2.5 ${
+                      idx >= 2 ? 'md:border-t md:border-slate-200' : ''
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon className="w-4 h-4 text-[#004f90] shrink-0" />
+                      <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pl-6.5">
+                      {item.body}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* WORKFLOW: Clean 3-column horizontal row */}
+        <section className="py-16 sm:py-20 bg-white border-y border-slate-200">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="max-w-xl text-left space-y-2">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                How an exam runs
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[
+                {
+                  num: '01',
+                  title: 'Build and assign',
+                  body: 'Add questions manually or import from TXT/PDF, set duration and pass mark, and target specific departments, years, or SDLC courses.'
+                },
+                {
+                  num: '02',
+                  title: 'Students take the exam',
+                  body: 'Candidates sign in, enter fullscreen mode, and answer randomized questions with keyboard shortcuts and live countdown timer.'
+                },
+                {
+                  num: '03',
+                  title: 'Review and export',
+                  body: 'Check submitted vs pending rosters, inspect proctoring events, release results when ready, or export Excel and CSV sheets.'
+                }
+              ].map((step) => (
+                <div key={step.num} className="space-y-2 text-left border-t border-slate-200 pt-5">
+                  <span className="text-xs font-mono font-semibold text-[#004f90]">{step.num}</span>
+                  <h3 className="text-base font-semibold text-slate-900">{step.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{step.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT SECTION */}
+        <section className="py-16 sm:py-20 bg-[#f6f7f9]" id="contact">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-5 space-y-6 text-left">
+                <div className="space-y-2">
+                  <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+                    Get in touch
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Questions about onboarding a college department, scheduling batch exams, or technical support? Send us a message.
+                  </p>
+                </div>
+
+                <div className="space-y-4 text-xs text-slate-600">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 text-[#004f90] mt-0.5 shrink-0" />
                     <div>
-                      <strong className="text-slate-800 block text-xs uppercase tracking-wider">Head Office</strong>
-                      <span className="text-slate-500 leading-relaxed text-xs">
+                      <strong className="text-slate-900 block font-semibold">Head office</strong>
+                      <span className="text-slate-500 leading-relaxed">
                         1st Floor, V.V Towers, Opp LGB Petrol Bunk, Kovai Road, Karur - 639002
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-3.5">
-                    <div className="h-9 w-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-[#004f90] shrink-0">
-                      <Phone className="h-4.5 w-4.5" />
-                    </div>
-                    <div>
-                      <strong className="text-slate-800 block text-xs uppercase tracking-wider">Direct Line</strong>
-                      <a href="tel:+919842662681" className="text-slate-500 hover:text-[#004f90] text-xs font-semibold">
-                        +91 98426 62681
-                      </a>
-                    </div>
+                  <div className="flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-[#004f90] shrink-0" />
+                    <a href="tel:+919842662681" className="text-slate-700 hover:text-[#004f90] font-medium">
+                      +91 98426 62681
+                    </a>
                   </div>
 
-                  <div className="flex items-center space-x-3.5">
-                    <div className="h-9 w-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-[#004f90] shrink-0">
-                      <Mail className="h-4.5 w-4.5" />
-                    </div>
-                    <div>
-                      <strong className="text-slate-800 block text-xs uppercase tracking-wider">Email Support</strong>
-                      <a href="mailto:info@sdlcskills.com" className="text-slate-500 hover:text-[#004f90] text-xs font-semibold">
-                        info@sdlcskills.com
-                      </a>
-                    </div>
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-[#004f90] shrink-0" />
+                    <a href="mailto:info@sdlcskills.com" className="text-slate-700 hover:text-[#004f90] font-medium">
+                      info@sdlcskills.com
+                    </a>
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Clean Interactive Form */}
-              <div className="lg:col-span-7 bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 sm:p-8">
+              <div className="lg:col-span-7">
                 <form onSubmit={handleContactSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1 text-left">
-                      <label htmlFor="landing-contact-name" className="text-xs font-bold text-slate-700">Full Name</label>
+                    <div className="space-y-1.5 text-left">
+                      <label htmlFor="landing-contact-name" className="text-xs font-medium text-slate-700 block">
+                        Full name
+                      </label>
                       <input
                         id="landing-contact-name"
                         required
                         value={contactForm.name}
                         onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                        className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs sm:text-sm focus:ring-2 focus:ring-[#004f90]/20 focus:border-[#004f90] outline-none transition-all placeholder:text-slate-400 font-medium" 
-                        placeholder="Enter your name" 
+                        className="w-full h-10 px-3 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] rounded-lg text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
+                        placeholder="Your name"
                         type="text"
                       />
                     </div>
 
-                    <div className="space-y-1 text-left">
-                      <label htmlFor="landing-contact-email" className="text-xs font-bold text-slate-700">Email Address</label>
+                    <div className="space-y-1.5 text-left">
+                      <label htmlFor="landing-contact-email" className="text-xs font-medium text-slate-700 block">
+                        Email address
+                      </label>
                       <input
                         id="landing-contact-email"
                         required
                         value={contactForm.email}
                         onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                        className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs sm:text-sm focus:ring-2 focus:ring-[#004f90]/20 focus:border-[#004f90] outline-none transition-all placeholder:text-slate-400 font-medium" 
-                        placeholder="e.g. name@college.edu" 
+                        className="w-full h-10 px-3 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] rounded-lg text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
+                        placeholder="name@college.edu"
                         type="email"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-1 text-left">
-                    <label htmlFor="landing-contact-message" className="text-xs font-bold text-slate-700">Message / Inquiry</label>
+                  <div className="space-y-1.5 text-left">
+                    <label htmlFor="landing-contact-message" className="text-xs font-medium text-slate-700 block">
+                      Message
+                    </label>
                     <textarea
                       id="landing-contact-message"
                       required
                       value={contactForm.message}
                       onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                      className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs sm:text-sm focus:ring-2 focus:ring-[#004f90]/20 focus:border-[#004f90] outline-none transition-all placeholder:text-slate-400 font-medium" 
-                      placeholder="How can we assist your institution or training program?" 
+                      className="w-full p-3 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] rounded-lg text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors resize-y"
+                      placeholder="How can we help?"
                       rows="3"
-                    ></textarea>
+                    />
                   </div>
 
-                  {/* Solid Orange Background Submit Button */}
-                  <button 
+                  <button
                     type="submit"
                     disabled={sendingMessage}
-                    className="w-full bg-[#F7931A] hover:bg-[#e08210] active:bg-[#c97208] text-white font-bold py-3.5 rounded-xl transition-all cursor-pointer flex items-center justify-center space-x-2 text-sm disabled:opacity-50 shadow-sm"
+                    className="w-full sm:w-auto px-5 py-2.5 bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center gap-2 text-sm disabled:opacity-50"
                   >
-                    <Send className="h-4 w-4 text-white" />
-                    <span className="text-white">{sendingMessage ? 'Submitting Message...' : 'Send Inquiry'}</span>
+                    <Send className="w-4 h-4" />
+                    <span>{sendingMessage ? 'Sending...' : 'Send message'}</span>
                   </button>
                 </form>
               </div>
-
             </div>
-
           </div>
         </section>
-
       </main>
 
       <Footer onEnterPortal={onEnterPortal} />
