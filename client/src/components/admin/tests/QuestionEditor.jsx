@@ -1,209 +1,350 @@
 import React from 'react';
-import { 
-  CheckCircle2, Upload, Plus, HelpCircle, Trash2, Check 
+import {
+  Upload,
+  Plus,
+  Trash2,
+  Copy,
+  ChevronUp,
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown
 } from 'lucide-react';
 
 const QuestionEditor = ({
   questions,
-  currentPassMark,
+  totalMarks,
+  collapsedMap,
+  onToggleCollapse,
+  onExpandAll,
+  onCollapseAll,
   addQuestion,
+  duplicateQuestion,
+  moveQuestion,
   removeQuestion,
   updateQuestionField,
   onOpenBulkModal
 }) => {
+  const allCollapsed =
+    questions.length > 0 && questions.every((_, idx) => Boolean(collapsedMap[idx]));
+
+  const scrollToQuestion = (idx) => {
+    if (collapsedMap[idx]) {
+      onToggleCollapse(idx);
+    }
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`studio-question-${idx}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  };
+
   return (
-    <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-      {/* Header bar */}
-      <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 font-poppins flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#004f90]" />
-            <span>5. Assessment Question Paper Builder</span>
-          </h3>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Add questions manually or bulk-import directly from TXT / PDF question papers.
-          </p>
+    <div className="space-y-4">
+      {/* Toolbar */}
+      <div className="bg-white border border-slate-200 rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <span className="font-semibold text-slate-900 tabular-nums">
+            {questions.length} {questions.length === 1 ? 'question' : 'questions'}
+          </span>
+          <span className="text-slate-300">·</span>
+          <span className="text-slate-600 tabular-nums">{totalMarks} total marks</span>
         </div>
 
-        <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
+          {questions.length > 1 && (
+            <button
+              type="button"
+              onClick={allCollapsed ? onExpandAll : onCollapseAll}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors cursor-pointer"
+            >
+              {allCollapsed ? (
+                <>
+                  <ChevronsUpDown className="w-3.5 h-3.5" />
+                  <span>Expand all</span>
+                </>
+              ) : (
+                <>
+                  <ChevronsDownUp className="w-3.5 h-3.5" />
+                  <span>Collapse all</span>
+                </>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onOpenBulkModal}
-            className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5 text-[#004f90]" />
-            <span>Bulk Import (TXT/PDF)</span>
+            <span>Import TXT / PDF</span>
           </button>
 
           <button
             type="button"
             onClick={addQuestion}
-            className="bg-[#004f90] hover:bg-[#003c6e] text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#004f90] hover:bg-[#003c6e] text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add Question</span>
+            <span>Add question</span>
           </button>
         </div>
       </div>
 
-      <div className="p-6 space-y-6">
-        {/* Header stats bar */}
-        <div className="flex flex-wrap items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl text-xs text-slate-700 font-semibold gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500 font-medium">Total Questions:</span>
-            <span className="bg-[#004f90]/10 text-[#004f90] px-2.5 py-0.5 rounded-full font-bold font-mono">
-              {questions.length} {questions.length === 1 ? 'Question' : 'Questions'}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500 font-medium">Total Score:</span>
-            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2.5 py-0.5 rounded-full font-bold font-mono">
-              {questions.length} Marks
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500 font-medium">Passing Threshold:</span>
-            <span className="bg-amber-50 text-amber-800 border border-amber-200/80 px-2.5 py-0.5 rounded-full font-bold font-mono">
-              {currentPassMark} Marks ({questions.length > 0 ? Math.round((currentPassMark / questions.length) * 100) : 40}%)
-            </span>
+      {/* Quick Navigator Strip (shown when 3+ questions) */}
+      {questions.length >= 3 && (
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex items-center gap-2 overflow-x-auto">
+          <span className="text-[11px] font-medium text-slate-500 shrink-0 pr-1">Jump to:</span>
+          <div className="flex items-center gap-1.5">
+            {questions.map((q, idx) => {
+              const isValid =
+                q.questionText?.trim() &&
+                q.optionA?.trim() &&
+                q.optionB?.trim() &&
+                q[`option${q.correctAnswer}`]?.trim();
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => scrollToQuestion(idx)}
+                  className={`w-7 h-7 rounded-md text-[11px] font-mono font-medium tabular-nums border transition-colors shrink-0 cursor-pointer ${
+                    isValid
+                      ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#004f90] hover:text-[#004f90]'
+                      : 'bg-amber-50 border-amber-300 text-amber-800 hover:border-amber-400'
+                  }`}
+                  title={isValid ? `Question ${idx + 1}` : `Question ${idx + 1} (incomplete)`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
           </div>
         </div>
+      )}
 
-        {/* Questions List */}
-        <div className="space-y-6">
-          {questions.map((q, qIndex) => (
-            <div key={qIndex} className="bg-white border border-slate-200 shadow-sm rounded-2xl p-6 space-y-5 transition-all hover:border-slate-300">
-              
-              {/* Question Card Header */}
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 border border-slate-200/80 text-[#004f90] rounded-lg text-xs font-extrabold font-mono uppercase tracking-wider">
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    <span>QUESTION #{qIndex + 1}</span>
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-400 hidden sm:inline-block">
-                    • Select option radio to mark correct answer
-                  </span>
-                </div>
+      {/* Question Cards */}
+      <div className="space-y-3">
+        {questions.map((q, qIndex) => {
+          const isCollapsed = Boolean(collapsedMap[qIndex]);
+          const qMarks = Number(q.marks) > 0 ? Number(q.marks) : 1;
+          const isComplete =
+            q.questionText?.trim() &&
+            q.optionA?.trim() &&
+            q.optionB?.trim() &&
+            q[`option${q.correctAnswer}`]?.trim();
 
-                {questions.length > 1 && (
+          return (
+            <div
+              key={qIndex}
+              id={`studio-question-${qIndex}`}
+              className="bg-white border border-slate-200 rounded-xl overflow-hidden transition-colors hover:border-slate-300"
+            >
+              {/* Header Row */}
+              <div className="px-4 py-3 flex items-center justify-between gap-2 bg-slate-50/50 border-b border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => onToggleCollapse(qIndex)}
+                  className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                >
+                  <ChevronRight
+                    className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                      isCollapsed ? '' : 'rotate-90'
+                    }`}
+                  />
+                  <span className="text-xs font-semibold font-mono text-slate-700 tabular-nums shrink-0">
+                    Q{qIndex + 1}
+                  </span>
+                  {!isComplete && (
+                    <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded shrink-0">
+                      Incomplete
+                    </span>
+                  )}
+                  {isCollapsed && (
+                    <span className="text-xs text-slate-500 truncate">
+                      {q.questionText?.trim() || 'Untitled question'}
+                    </span>
+                  )}
+                </button>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  {isCollapsed && (
+                    <span className="hidden sm:inline-block text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded mr-1 font-mono">
+                      Key: {q.correctAnswer}
+                    </span>
+                  )}
+
+                  <label className="hidden sm:flex items-center gap-1.5 mr-2 text-[11px] text-slate-500">
+                    <span>Marks</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={q.marks ?? 1}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        updateQuestionField(qIndex, 'marks', raw === '' ? '' : Math.max(1, Number(raw)));
+                      }}
+                      className="w-12 h-7 px-1.5 bg-white border border-slate-200 focus:border-[#004f90] rounded-md text-xs font-medium text-slate-900 text-center tabular-nums outline-none"
+                    />
+                  </label>
+
                   <button
                     type="button"
-                    onClick={() => removeQuestion(qIndex)}
-                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition font-semibold cursor-pointer"
-                    title="Remove Question"
+                    onClick={() => moveQuestion(qIndex, -1)}
+                    disabled={qIndex === 0}
+                    className="p-1.5 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-200/60 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                    title="Move up"
                   >
-                    <Trash2 className="w-4 h-4" />
-                    <span className="hidden sm:inline">Delete</span>
+                    <ChevronUp className="w-4 h-4" />
                   </button>
-                )}
-              </div>
-
-              {/* Question Statement */}
-              <div className="space-y-1.5">
-                <label htmlFor={`question-statement-${qIndex}`} className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center justify-between">
-                  <span>Question Statement *</span>
-                  <span className="text-slate-400 text-[10px] font-normal lowercase">(markdown supported)</span>
-                </label>
-                <textarea
-                  id={`question-statement-${qIndex}`}
-                  required
-                  rows={3}
-                  placeholder={`Enter question #${qIndex + 1} statement here...`}
-                  value={q.questionText}
-                  onChange={(e) => updateQuestionField(qIndex, 'questionText', e.target.value)}
-                  className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#004f90] rounded-xl p-3.5 text-xs sm:text-sm text-slate-800 font-medium outline-none transition-all resize-y min-h-[85px] leading-relaxed placeholder:text-slate-400 shadow-2xs"
-                />
-              </div>
-
-              {/* Options List - Clean 1-Column Layout */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                    Answer Choices & Correct Key *
-                  </span>
-                  <span className="text-[11px] font-medium text-slate-400">
-                    Click letter badge or 'Set Correct' to choose correct answer
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => moveQuestion(qIndex, 1)}
+                    disabled={qIndex === questions.length - 1}
+                    className="p-1.5 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-200/60 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                    title="Move down"
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => duplicateQuestion(qIndex)}
+                    className="p-1.5 rounded-md text-slate-400 hover:text-[#004f90] hover:bg-[#eff6ff] transition-colors cursor-pointer"
+                    title="Duplicate question"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                  {questions.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeQuestion(qIndex)}
+                      className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                      title="Delete question"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
+              </div>
 
-                <div className="space-y-2.5">
-                  {['A', 'B', 'C', 'D'].map((optLabel) => {
-                    const fieldName = `option${optLabel}`;
-                    const isCorrect = q.correctAnswer === optLabel;
-
-                    return (
-                      <div 
-                        key={optLabel}
-                        className={`flex items-center gap-3 p-1.5 rounded-2xl transition-all ${
-                          isCorrect 
-                            ? 'bg-blue-50/80 p-2 border-2 border-[#004f90] shadow-2xs' 
-                            : 'bg-transparent'
-                        }`}
+              {/* Body */}
+              {!isCollapsed && (
+                <div className="p-5 space-y-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor={`question-statement-${qIndex}`}
+                        className="text-xs font-medium text-slate-700"
                       >
-                        {/* Option Letter Badge / Trigger */}
-                        <button
-                          type="button"
-                          onClick={() => updateQuestionField(qIndex, 'correctAnswer', optLabel)}
-                          className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-bold font-mono text-xs sm:text-sm shrink-0 transition-all cursor-pointer ${
-                            isCorrect 
-                              ? 'bg-[#004f90] text-white shadow-xs' 
-                              : 'bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 shadow-2xs'
-                          }`}
-                          title={`Mark Option ${optLabel} as Correct Answer`}
-                        >
-                          {optLabel}
-                        </button>
+                        Question text <span className="text-red-500">*</span>
+                      </label>
+                      <label className="flex sm:hidden items-center gap-1.5 text-[11px] text-slate-500">
+                        <span>Marks</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max="100"
+                          value={q.marks ?? 1}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            updateQuestionField(qIndex, 'marks', raw === '' ? '' : Math.max(1, Number(raw)));
+                          }}
+                          className="w-12 h-7 px-1.5 bg-white border border-slate-200 focus:border-[#004f90] rounded-md text-xs font-medium text-slate-900 text-center tabular-nums outline-none"
+                        />
+                      </label>
+                    </div>
+                    <textarea
+                      id={`question-statement-${qIndex}`}
+                      rows={2}
+                      placeholder={`Write question ${qIndex + 1}...`}
+                      value={q.questionText}
+                      onChange={(e) => updateQuestionField(qIndex, 'questionText', e.target.value)}
+                      className="w-full p-3 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] rounded-lg text-sm text-slate-900 placeholder:text-slate-400 outline-none resize-y min-h-[72px] leading-relaxed transition-colors"
+                    />
+                  </div>
 
-                        {/* Clean Dedicated Input Box */}
-                        <div className="relative flex-1">
-                          <input
-                            type="text"
-                            required={optLabel === 'A' || optLabel === 'B'}
-                            placeholder={`Enter Option ${optLabel} text...`}
-                            value={q[fieldName]}
-                            onChange={(e) => updateQuestionField(qIndex, fieldName, e.target.value)}
-                            className={`w-full h-10.5 px-3.5 text-xs sm:text-sm font-medium rounded-xl transition-all outline-none ${
-                              isCorrect 
-                                ? 'bg-white border border-blue-300 text-slate-900 shadow-2xs focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/20' 
-                                : 'bg-slate-50/80 hover:bg-white focus:bg-white border border-slate-200/90 focus:border-[#004f90] text-slate-800 focus:ring-2 focus:ring-blue-100 shadow-2xs'
+                  {/* Single clean radio button per option */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-700">
+                        Options <span className="text-slate-400 font-normal">(select the correct answer)</span>
+                      </span>
+                      <span className="text-[11px] text-slate-500 tabular-nums">
+                        {qMarks} {qMarks === 1 ? 'mark' : 'marks'}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {['A', 'B', 'C', 'D'].map((optLabel) => {
+                        const fieldName = `option${optLabel}`;
+                        const isCorrect = q.correctAnswer === optLabel;
+                        const isRequired = optLabel === 'A' || optLabel === 'B';
+
+                        return (
+                          <div
+                            key={optLabel}
+                            className={`flex items-center gap-3 px-3 py-2 rounded-lg border transition-colors ${
+                              isCorrect
+                                ? 'bg-emerald-50/60 border-emerald-300'
+                                : 'bg-white border-slate-200 focus-within:border-[#004f90]'
                             }`}
-                          />
-                        </div>
+                          >
+                            <button
+                              type="button"
+                              onClick={() => updateQuestionField(qIndex, 'correctAnswer', optLabel)}
+                              aria-label={`Mark option ${optLabel} as correct for question ${qIndex + 1}`}
+                              aria-pressed={isCorrect}
+                              className={`w-4.5 h-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                                isCorrect
+                                  ? 'border-emerald-600 bg-emerald-600'
+                                  : 'border-slate-300 bg-white hover:border-emerald-500'
+                              }`}
+                            >
+                              {isCorrect && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                            </button>
 
-                        {/* Correct Answer Indicator Button */}
-                        <button
-                          type="button"
-                          onClick={() => updateQuestionField(qIndex, 'correctAnswer', optLabel)}
-                          className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                            isCorrect
-                              ? 'bg-[#004f90] text-white shadow-xs'
-                              : 'bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800'
-                          }`}
-                        >
-                          {isCorrect ? <Check className="w-3.5 h-3.5 text-white" /> : null}
-                          <span>{isCorrect ? 'Correct Key' : 'Set Correct'}</span>
-                        </button>
-                      </div>
-                    );
-                  })}
+                            <span
+                              className={`text-xs font-mono font-semibold w-4 shrink-0 ${
+                                isCorrect ? 'text-emerald-700' : 'text-slate-500'
+                              }`}
+                            >
+                              {optLabel}
+                            </span>
+
+                            <input
+                              type="text"
+                              placeholder={`Option ${optLabel}${isRequired ? ' (required)' : ' (optional)'}`}
+                              value={q[fieldName]}
+                              onChange={(e) => updateQuestionField(qIndex, fieldName, e.target.value)}
+                              className="flex-1 min-w-0 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 outline-none"
+                            />
+
+                            {isCorrect && (
+                              <span className="text-[11px] font-medium text-emerald-700 shrink-0 hidden sm:inline">
+                                Correct
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
-              </div>
-
+              )}
             </div>
-          ))}
-        </div>
-
-        {/* Bottom Add Question Button */}
-        <button
-          type="button"
-          onClick={addQuestion}
-          className="w-full py-3.5 bg-slate-50 hover:bg-blue-50/50 text-[#004f90] border-2 border-dashed border-slate-200 hover:border-[#004f90]/50 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-2xs active:scale-[0.99]"
-        >
-          <Plus className="w-4 h-4 text-[#004f90]" />
-          <span>Add Another Question (+1 Mark)</span>
-        </button>
+          );
+        })}
       </div>
+
+      {/* Bottom Add Button */}
+      <button
+        type="button"
+        onClick={addQuestion}
+        className="w-full py-3 bg-white hover:bg-slate-50 text-[#004f90] border border-dashed border-slate-300 hover:border-[#004f90] rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+      >
+        <Plus className="w-4 h-4" />
+        <span>Add another question</span>
+      </button>
     </div>
   );
 };
