@@ -106,8 +106,8 @@ const StudentPortal = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.45 }}
-      className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans"
+      transition={{ duration: 0.25 }}
+      className="min-h-screen bg-[#f6f7f9] text-slate-900 flex flex-col font-sans"
     >
       {activeScreen !== 'test' && <Navbar />}
 

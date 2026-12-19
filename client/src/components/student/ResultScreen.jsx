@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api, { getAccessToken } from '../../utils/api.js';
-import { Award, Clock, CheckCircle, XCircle, AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react';
+import { Clock, CheckCircle, XCircle, AlertCircle, ArrowLeft, Printer } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import ClockLoader from '../shared/ClockLoader.jsx';
@@ -8,6 +8,7 @@ import ClockLoader from '../shared/ClockLoader.jsx';
 const ResultScreen = ({ resultId, onBack }) => {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'correct' | 'wrong' | 'skipped'
 
   useEffect(() => {
     if (!resultId || !getAccessToken()) {
@@ -64,17 +65,42 @@ const ResultScreen = ({ resultId, onBack }) => {
 
   const showResults = testId?.showResultsToStudents !== false;
 
+  const filteredReviewAnswers = answers
+    .map((ans, idx) => ({ ans, idx }))
+    .filter(({ ans }) => {
+      if (!ans.questionId) return false;
+      const isSkipped = ans.selectedOption === '';
+      if (reviewFilter === 'correct') return !isSkipped && ans.isCorrect;
+      if (reviewFilter === 'wrong') return !isSkipped && !ans.isCorrect;
+      if (reviewFilter === 'skipped') return isSkipped;
+      return true;
+    });
+
   return (
-    <div className="space-y-10 py-6 max-w-4xl mx-auto">
-      
-      {/* Return button */}
-      <button
-        onClick={onBack}
-        className="flex items-center space-x-2 text-slate-600 hover:text-[#004f90] text-xs font-semibold transition-colors group cursor-pointer"
-      >
-        <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-        <span>Return to Dashboard</span>
-      </button>
+    <div className="space-y-6 py-6 px-4 sm:px-6 max-w-4xl mx-auto print:py-2 print:px-0">
+
+      {/* Top Actions Bar */}
+      <div className="flex items-center justify-between gap-3 print:hidden">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex items-center space-x-1.5 text-slate-600 hover:text-[#004f90] text-xs font-semibold transition-colors group cursor-pointer"
+        >
+          <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
+          <span>Back to dashboard</span>
+        </button>
+
+        {showResults && (
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
+          >
+            <Printer className="h-3.5 w-3.5 text-slate-500" />
+            <span>Print report</span>
+          </button>
+        )}
+      </div>
 
       {showResults ? (
         <>
@@ -188,99 +214,124 @@ const ResultScreen = ({ resultId, onBack }) => {
 
           {/* Question paper review section */}
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-slate-900 pl-2.5 border-l-2 border-[#004f90]">
-              Question Review
-            </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-slate-900 pl-2.5 border-l-2 border-[#004f90]">
+                Question review
+              </h3>
 
-            <div className="space-y-4">
-              {answers.map((ans, idx) => {
-                const q = ans.questionId;
-                if (!q) return null;
-
-                const isSkipped = ans.selectedOption === '';
-                const isCorrect = ans.isCorrect;
-
-                return (
-                  <div
-                    key={ans._id || idx}
-                    className={`bg-white border rounded-xl p-5 space-y-4 relative overflow-hidden ${
-                      isSkipped
-                        ? 'border-slate-200'
-                        : isCorrect
-                        ? 'border-emerald-200'
-                        : 'border-red-200'
+              <div className="inline-flex items-center bg-slate-100 border border-slate-200 p-0.5 rounded-lg self-start sm:self-auto print:hidden">
+                {[
+                  { id: 'all', label: 'All', count: answers.filter((a) => a.questionId).length },
+                  { id: 'correct', label: 'Correct', count: correctCount },
+                  { id: 'wrong', label: 'Wrong', count: wrongCount },
+                  { id: 'skipped', label: 'Skipped', count: skippedCount }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setReviewFilter(tab.id)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer tabular-nums ${
+                      reviewFilter === tab.id
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    {/* Visual indicator corner */}
-                    <div className={`absolute top-0 bottom-0 left-0 w-[3px] ${
-                      isSkipped ? 'bg-slate-300' : isCorrect ? 'bg-emerald-600' : 'bg-red-600'
-                    }`}></div>
-
-                    {/* Question index & marks */}
-                    <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2.5">
-                      <span className="font-semibold text-slate-600 tabular-nums">Question {idx + 1}</span>
-                      <span className={`font-semibold tabular-nums ${isCorrect ? 'text-emerald-700' : 'text-red-600'}`}>
-                        {isCorrect ? `+${q.marks || 1} Marks` : '0 Marks'}
-                      </span>
-                    </div>
-
-                    {/* Question Text */}
-                    <p className="text-sm md:text-base font-medium text-slate-900 leading-relaxed">{q.questionText}</p>
-
-                    {/* Choice list */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
-                      {q.options.map((opt) => {
-                        const isStudentPick = ans.selectedOption === opt.label;
-                        const isRightKey = q.correctAnswer === opt.label;
-
-                        let choiceStyle = 'bg-slate-50 border-slate-200 text-slate-700';
-                        if (isRightKey) {
-                          choiceStyle = 'bg-emerald-50 border-emerald-300 text-emerald-900 font-medium';
-                        } else if (isStudentPick && !isCorrect) {
-                          choiceStyle = 'bg-red-50 border-red-300 text-red-900 font-medium';
-                        }
-
-                        return (
-                          <div
-                            key={opt.label}
-                            className={`flex items-center space-x-3 p-3 rounded-lg border text-xs leading-normal ${choiceStyle}`}
-                          >
-                            <span className={`w-6 h-6 rounded flex items-center justify-center text-[11px] font-semibold font-mono shrink-0 ${
-                              isRightKey
-                                ? 'bg-emerald-600 text-white'
-                                : isStudentPick && !isCorrect
-                                ? 'bg-red-600 text-white'
-                                : 'bg-white text-slate-600 border border-slate-200'
-                            }`}>
-                              {opt.label}
-                            </span>
-                            <span>{opt.text}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Explanatory summary text */}
-                    <div className="text-xs text-slate-600 flex flex-wrap gap-x-3 pt-1">
-                      <span>
-                        Your answer:{' '}
-                        {isSkipped ? (
-                          <span className="text-amber-700 font-semibold">Skipped</span>
-                        ) : (
-                          <span className={isCorrect ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold'}>
-                            Option {ans.selectedOption}
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-slate-300">·</span>
-                      <span>
-                        Correct answer: <span className="text-emerald-700 font-semibold">Option {q.correctAnswer}</span>
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+                    {tab.label} ({tab.count})
+                  </button>
+                ))}
+              </div>
             </div>
+
+            {filteredReviewAnswers.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-500">
+                No questions in this filter.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredReviewAnswers.map(({ ans, idx }) => {
+                  const q = ans.questionId;
+                  if (!q) return null;
+
+                  const isSkipped = ans.selectedOption === '';
+                  const isCorrect = ans.isCorrect;
+
+                  return (
+                    <div
+                      key={ans._id || idx}
+                      className={`bg-white border rounded-xl p-5 space-y-4 relative overflow-hidden break-inside-avoid ${
+                        isSkipped
+                          ? 'border-slate-200'
+                          : isCorrect
+                          ? 'border-emerald-200'
+                          : 'border-red-200'
+                      }`}
+                    >
+                      <div className={`absolute top-0 bottom-0 left-0 w-[3px] ${
+                        isSkipped ? 'bg-slate-300' : isCorrect ? 'bg-emerald-600' : 'bg-red-600'
+                      }`}></div>
+
+                      <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2.5">
+                        <span className="font-semibold text-slate-600 tabular-nums">Question {idx + 1}</span>
+                        <span className={`font-semibold tabular-nums ${isCorrect ? 'text-emerald-700' : 'text-red-600'}`}>
+                          {isCorrect ? `+${q.marks || 1} Marks` : '0 Marks'}
+                        </span>
+                      </div>
+
+                      <p className="text-sm md:text-base font-medium text-slate-900 leading-relaxed">{q.questionText}</p>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                        {q.options.map((opt) => {
+                          const isStudentPick = ans.selectedOption === opt.label;
+                          const isRightKey = q.correctAnswer === opt.label;
+
+                          let choiceStyle = 'bg-slate-50 border-slate-200 text-slate-700';
+                          if (isRightKey) {
+                            choiceStyle = 'bg-emerald-50 border-emerald-300 text-emerald-900 font-medium';
+                          } else if (isStudentPick && !isCorrect) {
+                            choiceStyle = 'bg-red-50 border-red-300 text-red-900 font-medium';
+                          }
+
+                          return (
+                            <div
+                              key={opt.label}
+                              className={`flex items-center space-x-3 p-3 rounded-lg border text-xs leading-normal ${choiceStyle}`}
+                            >
+                              <span className={`w-6 h-6 rounded flex items-center justify-center text-[11px] font-semibold font-mono shrink-0 ${
+                                isRightKey
+                                  ? 'bg-emerald-600 text-white'
+                                  : isStudentPick && !isCorrect
+                                  ? 'bg-red-600 text-white'
+                                  : 'bg-white text-slate-600 border border-slate-200'
+                              }`}>
+                                {opt.label}
+                              </span>
+                              <span>{opt.text}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="text-xs text-slate-600 flex flex-wrap gap-x-3 pt-1">
+                        <span>
+                          Your answer:{' '}
+                          {isSkipped ? (
+                            <span className="text-amber-700 font-semibold">Skipped</span>
+                          ) : (
+                            <span className={isCorrect ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold'}>
+                              Option {ans.selectedOption}
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-slate-300">·</span>
+                        <span>
+                          Correct answer: <span className="text-emerald-700 font-semibold">Option {q.correctAnswer}</span>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </>
       ) : (

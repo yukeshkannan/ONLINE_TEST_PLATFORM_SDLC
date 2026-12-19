@@ -362,6 +362,57 @@ const TestEngine = ({ test, onFinish }) => {
     }
   }, [tabSwitches, test._id]);
 
+  useEffect(() => {
+    if (!isFullscreen || showSubmitModal || submitting || fullscreenWarningCountdown !== null || questions.length === 0) {
+      return;
+    }
+
+    const handleKeyDown = (e) => {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const q = questions[currentIdx];
+      if (!q) return;
+
+      const key = e.key.toLowerCase();
+      const optionMap = { a: 'A', b: 'B', c: 'C', d: 'D', '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+
+      if (optionMap[key]) {
+        const targetLabel = optionMap[key];
+        if (q.options?.some((opt) => opt.label === targetLabel)) {
+          e.preventDefault();
+          selectOption(q._id, targetLabel);
+        }
+        return;
+      }
+
+      if (key === 'arrowright' || key === 'n') {
+        if (currentIdx < questions.length - 1) {
+          e.preventDefault();
+          nextQuestion();
+        }
+        return;
+      }
+
+      if (key === 'arrowleft' || key === 'p') {
+        if (currentIdx > 0) {
+          e.preventDefault();
+          prevQuestion();
+        }
+        return;
+      }
+
+      if (key === 'f') {
+        e.preventDefault();
+        toggleFlag(q._id);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isFullscreen, showSubmitModal, submitting, fullscreenWarningCountdown, questions, currentIdx, selectOption, nextQuestion, prevQuestion, toggleFlag]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
@@ -377,60 +428,76 @@ const TestEngine = ({ test, onFinish }) => {
 
   if (!isFullscreen) {
     return createPortal(
-      <div className="fixed inset-0 w-screen h-screen z-[9999] bg-[#F1F5F9] flex items-center justify-center p-4 md:p-6 overflow-y-auto font-sans">
-        <div className="w-full max-w-[500px] bg-white border border-slate-200/80 rounded-[24px] p-6 md:p-7.5 shadow-2xl relative space-y-6 my-auto">
-          
-          <div className="flex flex-col items-center space-y-3">
-            <img 
-              src="/logo.png" 
-              alt="SDLC Logo" 
-              className="h-10 w-auto object-contain max-w-[170px]"
+      <div className="fixed inset-0 w-screen h-screen z-[9999] bg-[#f6f7f9] flex items-center justify-center p-4 md:p-6 overflow-y-auto font-sans">
+        <div className="w-full max-w-[460px] bg-white border border-slate-200 rounded-xl p-6 md:p-7 space-y-5 my-auto shadow-sm">
+
+          <div className="flex flex-col items-center space-y-2.5 text-center">
+            <img
+              src="/logo.png"
+              alt="SDLC Logo"
+              className="h-9 w-auto object-contain max-w-[160px]"
             />
-            <div className="space-y-0.5 text-center">
-              <div className="text-xl font-black text-slate-800 font-poppins tracking-tight uppercase">Secure Assessment Gateway</div>
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Authentication & Integrity Clearance</p>
+            <div>
+              <h1 className="text-lg font-bold text-slate-900 tracking-tight">Ready to begin</h1>
+              <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{test.title}</p>
             </div>
           </div>
 
-          <div className="bg-[#f8fafc] border border-slate-100 rounded-xl p-4 flex items-center space-x-3.5 text-left w-full">
-            <div className="h-11 w-11 bg-gradient-to-tr from-[#004f90] to-blue-500 text-white rounded-xl flex items-center justify-center border border-white shadow font-bold text-sm shrink-0 uppercase">
+          <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5 flex items-center gap-3 text-left w-full">
+            <div className="h-10 w-10 bg-[#eff6ff] border border-[#004f90]/20 text-[#004f90] rounded-lg flex items-center justify-center font-semibold font-mono text-xs shrink-0 uppercase">
               {getInitials(user?.name)}
             </div>
-            <div className="flex-1 space-y-0.5 min-w-0">
-              <div className="text-sm font-black text-slate-800 tracking-tight leading-none truncate">{user?.name}</div>
-              <div className="text-[11px] text-slate-400 font-bold font-mono tracking-wider truncate">{user?.rollNumber} • {user?.department}</div>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-semibold text-slate-900 truncate">{user?.name}</div>
+              <div className="text-[11px] text-slate-500 font-mono truncate">
+                {user?.rollNumber || user?.enrollmentId || user?.email}
+                {user?.department ? ` · ${user.department}` : ''}
+              </div>
             </div>
-            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0">Verified</span>
+            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md text-[11px] font-medium shrink-0">
+              Verified
+            </span>
           </div>
 
-          <div className="space-y-3.5 text-left">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">Security Directives</div>
-            
-            <div className="space-y-2.5">
-              <div className="flex items-start gap-3 bg-amber-50/40 border border-amber-100/50 p-3.5 rounded-xl text-xs">
-                <ShieldAlert className="h-4.5 w-4.5 text-amber-500 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <span className="font-extrabold text-slate-700 block">Strict Fullscreen Protocol</span>
-                  <span className="text-slate-500 font-medium leading-relaxed block text-[11px]">This exam requires active fullscreen focus. Exiting fullscreen mode halts access instantly.</span>
+          <div className="space-y-2.5 text-left">
+            <p className="text-xs font-semibold text-slate-700">Before you start</p>
+
+            <div className="space-y-2">
+              <div className="flex items-start gap-2.5 bg-slate-50 border border-slate-200/80 p-3 rounded-lg text-xs">
+                <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold text-slate-800 block">Fullscreen required</span>
+                  <span className="text-slate-500 text-[11px] leading-relaxed block mt-0.5">
+                    Stay in fullscreen mode until you submit. Exiting pauses your session.
+                  </span>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 bg-red-50/40 border border-red-100/50 p-3.5 rounded-xl text-xs">
-                <AlertTriangle className="h-4.5 w-4.5 text-red-500 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <span className="font-extrabold text-slate-700 block">Zero-Tolerance Tab Lock</span>
-                  <span className="text-slate-500 font-medium leading-relaxed block text-[11px]">Tab switches are strictly logged. Exceeding 3 tab switch violations triggers automatic exam submission.</span>
+              <div className="flex items-start gap-2.5 bg-slate-50 border border-slate-200/80 p-3 rounded-lg text-xs">
+                <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold text-slate-800 block">Tab switches are logged</span>
+                  <span className="text-slate-500 text-[11px] leading-relaxed block mt-0.5">
+                    Leaving this tab 3 times automatically submits your exam.
+                  </span>
                 </div>
               </div>
             </div>
+
+            <p className="text-[11px] text-slate-500 pt-1">
+              Shortcuts: <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">A–D</kbd> answer,{' '}
+              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">←/→</kbd> navigate,{' '}
+              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">F</kbd> flag.
+            </p>
           </div>
 
           <button
+            type="button"
             onClick={triggerFullscreen}
-            className="w-full bg-[#004f90] hover:bg-[#003c6e] text-white font-extrabold py-3 rounded-full text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.97] cursor-pointer flex items-center justify-center space-x-2"
+            className="w-full bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold py-2.5 rounded-lg text-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
           >
             <Maximize className="h-4 w-4" />
-            <span>Authorize Clearance & Start Test</span>
+            <span>Enter fullscreen & start</span>
           </button>
         </div>
       </div>,
@@ -458,24 +525,20 @@ const TestEngine = ({ test, onFinish }) => {
         <div className="flex items-center space-x-3">
           {/* Live Network & Sync Status Pill */}
           {isOnline ? (
-            <div 
-              className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200 text-emerald-700 text-[11px] font-bold shadow-2xs select-none"
-              title="Network connected. Responses are continuously auto-saved locally."
+            <div
+              className="hidden sm:flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium select-none"
+              title="Connected. Responses are continuously backed up locally."
             >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
               <Wifi className="h-3.5 w-3.5 text-emerald-600" />
-              <span className="tracking-wide">Live Sync</span>
+              <span>Online</span>
             </div>
           ) : (
-            <div 
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold shadow-2xs animate-pulse select-none"
+            <div
+              className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium select-none"
               title="Internet disconnected. Local backup active."
             >
-              <WifiOff className="h-3.5 w-3.5 text-rose-600" />
-              <span className="tracking-wide">Offline</span>
+              <WifiOff className="h-3.5 w-3.5 text-red-600" />
+              <span>Offline</span>
             </div>
           )}
 
@@ -583,8 +646,8 @@ const TestEngine = ({ test, onFinish }) => {
         {/* Center/Right Workspace: Question Panel */}
         <main className="flex-grow flex flex-col min-h-0 bg-[#f6f7f9] relative overflow-hidden">
           {/* Scrollable Question Content Area */}
-          <div className="flex-grow overflow-y-auto p-6 md:p-10 w-full max-w-4xl mx-auto select-none pb-24">
-            <div className="space-y-5">
+          <div className="flex-grow overflow-y-auto p-5 sm:p-8 w-full max-w-[780px] mx-auto select-none pb-24">
+            <div className="space-y-4">
               <QuestionCard
                 question={currentQuestion}
                 selectedOption={answers[currentQuestion?._id]}
@@ -593,30 +656,38 @@ const TestEngine = ({ test, onFinish }) => {
                 totalQuestions={questions.length}
               />
 
-              {/* Quick Actions (Flag for review) */}
-              <div className="flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => toggleFlag(currentQuestion._id)}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
-                    flagged[currentQuestion?._id]
-                      ? 'bg-amber-50 border-amber-300 text-amber-800'
-                      : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  <Bookmark className="h-4 w-4" />
-                  <span>{flagged[currentQuestion?._id] ? 'Unflag Question' : 'Flag for Review'}</span>
-                </button>
-
-                {answers[currentQuestion?._id] && (
+              {/* Quick Actions & Keyboard Shortcut Hint */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => selectOption(currentQuestion._id, '')}
-                    className="text-xs font-medium text-slate-500 hover:text-red-600 transition-colors underline cursor-pointer"
+                    onClick={() => toggleFlag(currentQuestion._id)}
+                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
+                      flagged[currentQuestion?._id]
+                        ? 'bg-amber-50 border-amber-300 text-amber-800'
+                        : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
                   >
-                    Clear Selection
+                    <Bookmark className="h-3.5 w-3.5" />
+                    <span>{flagged[currentQuestion?._id] ? 'Unflag' : 'Flag for review'}</span>
                   </button>
-                )}
+
+                  {answers[currentQuestion?._id] && (
+                    <button
+                      type="button"
+                      onClick={() => selectOption(currentQuestion._id, '')}
+                      className="text-xs font-medium text-slate-500 hover:text-red-600 transition-colors underline cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+
+                <p className="hidden sm:flex items-center gap-2 text-[11px] text-slate-400">
+                  <span><kbd className="px-1 py-0.5 bg-white border border-slate-200 rounded font-mono text-[10px]">A–D</kbd> select</span>
+                  <span><kbd className="px-1 py-0.5 bg-white border border-slate-200 rounded font-mono text-[10px]">←/→</kbd> move</span>
+                  <span><kbd className="px-1 py-0.5 bg-white border border-slate-200 rounded font-mono text-[10px]">F</kbd> flag</span>
+                </p>
               </div>
             </div>
           </div>
@@ -718,33 +789,34 @@ const TestEngine = ({ test, onFinish }) => {
       )}
       {/* Fullscreen Warning Countdown Modal Overlay */}
       {fullscreenWarningCountdown !== null && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/90 backdrop-blur-md px-4">
-          <div className="bg-white max-w-md w-full rounded-3xl p-7 shadow-2xl border border-rose-200 text-center space-y-5 animate-pulse">
-            <div className="h-16 w-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center border border-rose-200 mx-auto">
-              <AlertTriangle className="h-8 w-8 text-rose-600" />
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm px-4">
+          <div className="bg-white max-w-md w-full rounded-xl p-6 shadow-xl border border-red-200 text-center space-y-4">
+            <div className="h-12 w-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center border border-red-200 mx-auto">
+              <AlertTriangle className="h-6 w-6" />
             </div>
 
-            <div className="space-y-2">
-              <h4 className="text-xl font-black text-slate-900 font-poppins">Fullscreen Mode Exited!</h4>
-              <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                Security violation detected. Please return to full-screen mode immediately to continue your assessment.
+            <div className="space-y-1.5">
+              <h4 className="text-lg font-bold text-slate-900">Fullscreen exited</h4>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Return to fullscreen mode to continue your assessment.
               </p>
               <div className="py-2">
-                <span className="text-3xl font-black text-rose-600 font-mono">
+                <span className="text-3xl font-bold text-red-600 font-mono tabular-nums">
                   {fullscreenWarningCountdown}s
                 </span>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">
-                  Automatic submission will trigger if not re-engaged
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Auto-submits when the countdown hits zero.
                 </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={triggerFullscreen}
-              className="w-full bg-[#004f90] hover:bg-[#003c6e] text-white font-extrabold py-3.5 rounded-2xl text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer flex items-center justify-center space-x-2"
+              className="w-full bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold py-2.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
               <Maximize className="h-4 w-4" />
-              <span>Return to Fullscreen Mode Now</span>
+              <span>Return to fullscreen</span>
             </button>
           </div>
         </div>
