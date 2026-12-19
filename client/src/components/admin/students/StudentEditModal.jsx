@@ -82,10 +82,11 @@ const StudentEditModal = ({
             <form id="edit-student-form" onSubmit={handleUpdateStudent} className="space-y-4 text-xs">
               {/* Full Name */}
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                <label htmlFor="edit-student-name" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                   Full Name *
                 </label>
                 <input
+                  id="edit-student-name"
                   required
                   type="text"
                   value={editFormData.name}
@@ -96,10 +97,11 @@ const StudentEditModal = ({
 
               {/* Email Address */}
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                <label htmlFor="edit-student-email" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                   Email Address *
                 </label>
                 <input
+                  id="edit-student-email"
                   required
                   type="email"
                   value={editFormData.email}
@@ -113,12 +115,13 @@ const StudentEditModal = ({
                   {/* DOB for SDLC Institute */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="edit-student-dob" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         Date of Birth (DOB)
                       </label>
                       {editDobError && <span className="text-rose-500 text-[10px] font-semibold">{editDobError}</span>}
                     </div>
                     <input
+                      id="edit-student-dob"
                       type="text"
                       placeholder="DD-MM-YYYY (e.g. 04-09-2003)"
                       value={editFormData.dob}
@@ -130,11 +133,12 @@ const StudentEditModal = ({
                   <div className="grid grid-cols-2 gap-3">
                     {/* SDLC Center */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="edit-student-center" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         District Branch Center
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="edit-student-center"
                           value={editFormData.center}
                           onChange={(e) => handleEditCenterChange(e.target.value)}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-3.5 pr-8 text-slate-800 outline-none appearance-none cursor-pointer"
@@ -147,11 +151,12 @@ const StudentEditModal = ({
 
                     {/* Course Track */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="edit-student-sdlc-track" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         SDLC Course Track *
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="edit-student-sdlc-track"
                           required
                           value={editFormData.courseTrack}
                           onChange={(e) => setEditFormData(prev => ({ ...prev, courseTrack: e.target.value }))}
@@ -167,10 +172,11 @@ const StudentEditModal = ({
 
                   {/* Enrollment ID */}
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                    <label htmlFor="edit-student-enrollment" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                       SDLC Enrollment ID *
                     </label>
                     <input
+                      id="edit-student-enrollment"
                       required
                       type="text"
                       value={editFormData.enrollmentId}
@@ -183,10 +189,11 @@ const StudentEditModal = ({
                 <>
                   {/* College Roll Number */}
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                    <label htmlFor="edit-student-roll" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                       College Roll Number *
                     </label>
                     <input
+                      id="edit-student-roll"
                       required
                       type="text"
                       value={editFormData.rollNumber}
@@ -198,11 +205,12 @@ const StudentEditModal = ({
                   <div className="grid grid-cols-2 gap-3">
                     {/* Department */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="edit-student-dept" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         Department
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="edit-student-dept"
                           value={editFormData.department}
                           onChange={(e) => setEditFormData(prev => ({ ...prev, department: e.target.value }))}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-3.5 pr-8 text-slate-800 outline-none appearance-none cursor-pointer"
@@ -215,11 +223,12 @@ const StudentEditModal = ({
 
                     {/* Academic Year */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="edit-student-year" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         Academic Year
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="edit-student-year"
                           value={editFormData.year}
                           onChange={(e) => setEditFormData(prev => ({ ...prev, year: e.target.value }))}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-3.5 pr-8 text-slate-800 outline-none appearance-none cursor-pointer"
@@ -236,11 +245,12 @@ const StudentEditModal = ({
 
                   {/* Specialized Skill Track */}
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                    <label htmlFor="edit-student-college-track" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                       Specialized Skill Track (Optional)
                     </label>
                     <div className="relative flex items-center">
                       <select
+                        id="edit-student-college-track"
                         value={editFormData.courseTrack}
                         onChange={(e) => setEditFormData(prev => ({ ...prev, courseTrack: e.target.value }))}
                         className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-3.5 pr-8 text-slate-800 outline-none appearance-none cursor-pointer"

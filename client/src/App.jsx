@@ -170,9 +170,17 @@ function App() {
               }}
             >
               {({ icon, message }) => (
-                <div 
+                <div
+                  role="button"
+                  tabIndex={0}
                   className="flex items-center w-full"
                   onClick={() => toast.dismiss(t.id)}
+                  onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) {
+                      e.preventDefault();
+                      toast.dismiss(t.id);
+                    }
+                  }}
                 >
                   {icon}
                   <div className="flex-1 text-left mr-1">{message}</div>

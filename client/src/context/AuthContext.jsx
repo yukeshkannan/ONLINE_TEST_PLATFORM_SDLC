@@ -67,7 +67,7 @@ export const AuthProvider = ({ children }) => {
       }
     };
 
-    restoreSession();
+    restoreSession().catch((err) => console.error('Failed to restore session:', err));
 
     const handleAuthExpired = () => {
       setUser(null);

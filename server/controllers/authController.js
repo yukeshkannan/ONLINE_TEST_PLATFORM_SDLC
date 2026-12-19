@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin.js';
@@ -7,6 +8,11 @@ import ViolationLog from '../models/ViolationLog.js';
 import { sendTokens, clearTokens } from '../utils/generateToken.js';
 import { sendCredentialsEmail, sendOTPEmail } from '../utils/emailSender.js';
 import { calculateAcademicYear } from '../utils/academicYearHelper.js';
+import { BCRYPT_ROUNDS, validateStrongPassword, hashOTP, verifyOTPHash } from '../utils/passwordPolicy.js';
+
+const MAX_ADMIN_LOGIN_ATTEMPTS = 5;
+const ADMIN_LOCK_DURATION_MS = 15 * 60 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
 
 export const adminLogin = async (req, res, next) => {
   const { email, password, rememberMe } = req.body;
@@ -16,14 +22,32 @@ export const adminLogin = async (req, res, next) => {
       return res.status(400).json({ message: 'Please provide email and password' });
     }
 
-    const admin = await Admin.findOne({ email: email.toLowerCase() });
+    const admin = await Admin.findOne({ email: email.toLowerCase().trim() });
     if (!admin) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
+    if (admin.lockUntil && admin.lockUntil > new Date()) {
+      const remainingMinutes = Math.max(1, Math.ceil((admin.lockUntil.getTime() - Date.now()) / 60000));
+      return res.status(423).json({
+        message: `Account temporarily locked due to too many failed attempts. Please try again in ${remainingMinutes} minute(s).`
+      });
+    }
+
     const isMatch = await bcrypt.compare(password, admin.password);
     if (!isMatch) {
+      admin.failedLoginAttempts = (admin.failedLoginAttempts || 0) + 1;
+      if (admin.failedLoginAttempts >= MAX_ADMIN_LOGIN_ATTEMPTS) {
+        admin.lockUntil = new Date(Date.now() + ADMIN_LOCK_DURATION_MS);
+      }
+      await admin.save();
       return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    if (admin.failedLoginAttempts || admin.lockUntil) {
+      admin.failedLoginAttempts = 0;
+      admin.lockUntil = null;
+      await admin.save();
     }
 
     const { accessToken, user } = sendTokens(res, admin, rememberMe);
@@ -111,6 +135,11 @@ export const refreshToken = async (req, res, next) => {
 
     if (!user) {
       return res.status(401).json({ authenticated: false, message: 'User not found' });
+    }
+
+    if ((decoded.role === 'admin' || decoded.role === 'trainer') && (decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+      clearTokens(res);
+      return res.status(401).json({ authenticated: false, message: 'Session invalidated due to password change. Please log in again.' });
     }
 
     const { accessToken, user: userPayload } = sendTokens(res, user, decoded.rememberMe);
@@ -575,12 +604,17 @@ export const createAdmin = async (req, res, next) => {
       return res.status(400).json({ message: 'Name, email, and password are required' });
     }
 
-    const existingAdmin = await Admin.findOne({ email: email.toLowerCase() });
+    const existingAdmin = await Admin.findOne({ email: email.toLowerCase().trim() });
     if (existingAdmin) {
       return res.status(400).json({ message: 'User with this email already exists' });
     }
 
-    const salt = await bcrypt.genSalt(10);
+    const policyCheck = validateStrongPassword(password);
+    if (!policyCheck.valid) {
+      return res.status(400).json({ message: policyCheck.message });
+    }
+
+    const salt = await bcrypt.genSalt(BCRYPT_ROUNDS);
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const admin = await Admin.create({
@@ -590,7 +624,8 @@ export const createAdmin = async (req, res, next) => {
       courseTrack: courseTrack ? courseTrack.trim() : 'N/A',
       categoryMode: categoryMode === 'institute' ? 'institute' : 'college',
       role: role || 'trainer',
-      password: hashedPassword
+      password: hashedPassword,
+      passwordChangedAt: new Date()
     });
 
     res.status(201).json({
@@ -628,6 +663,14 @@ export const deleteAdmin = async (req, res, next) => {
   }
 };
 
+const resolveStudentCredential = (student) => {
+  const credential = student.rollNumber || student.enrollmentId || process.env.DEFAULT_STUDENT_PASSWORD;
+  if (!credential) {
+    throw new Error('Student has no roll number or enrollment ID, and DEFAULT_STUDENT_PASSWORD is not configured.');
+  }
+  return credential;
+};
+
 export const sendStudentCredentials = async (req, res, next) => {
   try {
     const student = await Student.findById(req.params.id);
@@ -635,7 +678,7 @@ export const sendStudentCredentials = async (req, res, next) => {
       return res.status(404).json({ message: 'Student profile not found.' });
     }
 
-    const passwordToSend = student.rollNumber || student.enrollmentId || 'Student123';
+    const passwordToSend = resolveStudentCredential(student);
     await sendCredentialsEmail(student.email, student.name, passwordToSend);
 
     res.status(200).json({ success: true, message: `Login credentials dispatched to ${student.email}` });
@@ -660,7 +703,7 @@ export const sendAllStudentsCredentials = async (req, res, next) => {
 
     for (const student of students) {
       try {
-        const passwordToSend = student.rollNumber || student.enrollmentId || 'Student123';
+        const passwordToSend = resolveStudentCredential(student);
         await sendCredentialsEmail(student.email, student.name, passwordToSend);
         successCount++;
       } catch (err) {
@@ -691,6 +734,53 @@ export const sendAllStudentsCredentials = async (req, res, next) => {
   }
 };
 
+export const adminChangePassword = async (req, res, next) => {
+  const { currentPassword, newPassword } = req.body;
+  try {
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: 'Please provide both current and new passwords.' });
+    }
+
+    const admin = await Admin.findById(req.user.id);
+    if (!admin) {
+      return res.status(404).json({ message: 'Account not found.' });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, admin.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Current password is incorrect.' });
+    }
+
+    if (currentPassword === newPassword) {
+      return res.status(400).json({ message: 'New password must be different from your current password.' });
+    }
+
+    const policyCheck = validateStrongPassword(newPassword);
+    if (!policyCheck.valid) {
+      return res.status(400).json({ message: policyCheck.message });
+    }
+
+    const salt = await bcrypt.genSalt(BCRYPT_ROUNDS);
+    admin.password = await bcrypt.hash(newPassword, salt);
+    admin.tokenVersion = (admin.tokenVersion || 0) + 1;
+    admin.passwordChangedAt = new Date();
+    admin.mustChangePassword = false;
+    admin.failedLoginAttempts = 0;
+    admin.lockUntil = null;
+    await admin.save();
+
+    const { accessToken, user } = sendTokens(res, admin, true);
+    res.status(200).json({
+      success: true,
+      message: 'Password updated successfully. Other active sessions have been signed out.',
+      accessToken,
+      user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const adminForgotPassword = async (req, res, next) => {
   const { email } = req.body;
   try {
@@ -698,20 +788,22 @@ export const adminForgotPassword = async (req, res, next) => {
       return res.status(400).json({ message: 'Please provide email address.' });
     }
 
-    const admin = await Admin.findOne({ email: email.toLowerCase() });
+    const genericMessage = 'If an administrator account exists for this email, a 6-digit verification code has been sent.';
+    const admin = await Admin.findOne({ email: email.toLowerCase().trim() });
     if (!admin) {
-      return res.status(404).json({ message: 'No administrator account found with this email.' });
+      return res.status(200).json({ success: true, message: genericMessage });
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = randomInt(100000, 1000000).toString();
 
-    admin.resetOTP = otp;
+    admin.resetOTP = hashOTP(otp);
     admin.resetOTPExpires = new Date(Date.now() + 5 * 60 * 1000);
+    admin.resetOTPAttempts = 0;
     await admin.save();
 
     await sendOTPEmail(admin.email, admin.name, otp);
 
-    res.status(200).json({ success: true, message: `OTP code sent to ${admin.email}` });
+    res.status(200).json({ success: true, message: genericMessage });
   } catch (error) {
     next(error);
   }
@@ -724,17 +816,31 @@ export const adminVerifyOTP = async (req, res, next) => {
       return res.status(400).json({ message: 'Please provide email and verification OTP.' });
     }
 
-    const admin = await Admin.findOne({ email: email.toLowerCase() });
-    if (!admin) {
-      return res.status(404).json({ message: 'User not found.' });
-    }
-
-    if (!admin.resetOTP || admin.resetOTP !== otp.trim()) {
-      return res.status(400).json({ message: 'Invalid verification code.' });
+    const admin = await Admin.findOne({ email: email.toLowerCase().trim() });
+    if (!admin || !admin.resetOTP || !admin.resetOTPExpires) {
+      return res.status(400).json({ message: 'Invalid or expired verification code.' });
     }
 
     if (new Date() > admin.resetOTPExpires) {
+      admin.resetOTP = null;
+      admin.resetOTPExpires = null;
+      admin.resetOTPAttempts = 0;
+      await admin.save();
       return res.status(400).json({ message: 'Verification code has expired.' });
+    }
+
+    if ((admin.resetOTPAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+      admin.resetOTP = null;
+      admin.resetOTPExpires = null;
+      admin.resetOTPAttempts = 0;
+      await admin.save();
+      return res.status(429).json({ message: 'Too many invalid attempts. Please request a new verification code.' });
+    }
+
+    if (!verifyOTPHash(otp, admin.resetOTP)) {
+      admin.resetOTPAttempts = (admin.resetOTPAttempts || 0) + 1;
+      await admin.save();
+      return res.status(400).json({ message: 'Invalid verification code.' });
     }
 
     res.status(200).json({ success: true, message: 'OTP verified successfully.' });
@@ -750,26 +856,48 @@ export const adminResetPassword = async (req, res, next) => {
       return res.status(400).json({ message: 'Please fill in all details.' });
     }
 
-    const admin = await Admin.findOne({ email: email.toLowerCase() });
-    if (!admin) {
-      return res.status(404).json({ message: 'User not found.' });
+    const policyCheck = validateStrongPassword(newPassword);
+    if (!policyCheck.valid) {
+      return res.status(400).json({ message: policyCheck.message });
     }
 
-    if (!admin.resetOTP || admin.resetOTP !== otp.trim()) {
-      return res.status(400).json({ message: 'Invalid verification code session.' });
+    const admin = await Admin.findOne({ email: email.toLowerCase().trim() });
+    if (!admin || !admin.resetOTP || !admin.resetOTPExpires) {
+      return res.status(400).json({ message: 'Invalid or expired verification code session.' });
     }
 
     if (new Date() > admin.resetOTPExpires) {
+      admin.resetOTP = null;
+      admin.resetOTPExpires = null;
+      admin.resetOTPAttempts = 0;
+      await admin.save();
       return res.status(400).json({ message: 'Verification code has expired.' });
     }
 
-    const salt = await bcrypt.genSalt(10);
+    if ((admin.resetOTPAttempts || 0) >= MAX_OTP_ATTEMPTS || !verifyOTPHash(otp, admin.resetOTP)) {
+      admin.resetOTPAttempts = (admin.resetOTPAttempts || 0) + 1;
+      if (admin.resetOTPAttempts >= MAX_OTP_ATTEMPTS) {
+        admin.resetOTP = null;
+        admin.resetOTPExpires = null;
+        admin.resetOTPAttempts = 0;
+      }
+      await admin.save();
+      return res.status(400).json({ message: 'Invalid verification code session.' });
+    }
+
+    const salt = await bcrypt.genSalt(BCRYPT_ROUNDS);
     admin.password = await bcrypt.hash(newPassword, salt);
-    
+    admin.tokenVersion = (admin.tokenVersion || 0) + 1;
+    admin.passwordChangedAt = new Date();
+    admin.mustChangePassword = false;
+    admin.failedLoginAttempts = 0;
+    admin.lockUntil = null;
     admin.resetOTP = null;
     admin.resetOTPExpires = null;
+    admin.resetOTPAttempts = 0;
     await admin.save();
 
+    clearTokens(res);
     res.status(200).json({ success: true, message: 'Password updated successfully!' });
   } catch (error) {
     next(error);

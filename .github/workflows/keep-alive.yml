@@ -1,0 +1,38 @@
+name: Keep Render Backend Warm
+
+on:
+  schedule:
+    # Render free tier sleeps after 15 minutes of inactivity.
+    # Pinging every 14 minutes keeps the backend awake (1 service fits inside 750 free hrs/month).
+    - cron: '*/14 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive-render
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Backend Health Endpoint
+        env:
+          BACKEND_HEALTH_URL: ${{ secrets.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -z "$BACKEND_HEALTH_URL" ]; then
+            echo "::warning::BACKEND_HEALTH_URL secret is not set yet. Add it under Settings -> Secrets and variables -> Actions."
+            exit 0
+          fi
+          echo "Pinging $BACKEND_HEALTH_URL ..."
+          HTTP_STATUS=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 30 --retry 2 --retry-delay 5 "$BACKEND_HEALTH_URL")
+          echo "HTTP Status: $HTTP_STATUS"
+          cat /tmp/health.json || true
+          echo ""
+          if [ "$HTTP_STATUS" -ge 400 ]; then
+            echo "::error::Health check failed with HTTP $HTTP_STATUS"
+            exit 1
+          fi

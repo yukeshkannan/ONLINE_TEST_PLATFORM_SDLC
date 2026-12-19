@@ -101,11 +101,12 @@ const QuestionEditor = ({
 
               {/* Question Statement */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center justify-between">
+                <label htmlFor={`question-statement-${qIndex}`} className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center justify-between">
                   <span>Question Statement *</span>
                   <span className="text-slate-400 text-[10px] font-normal lowercase">(markdown supported)</span>
                 </label>
                 <textarea
+                  id={`question-statement-${qIndex}`}
                   required
                   rows={3}
                   placeholder={`Enter question #${qIndex + 1} statement here...`}
@@ -118,9 +119,9 @@ const QuestionEditor = ({
               {/* Options List - Clean 1-Column Layout */}
               <div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                     Answer Choices & Correct Key *
-                  </label>
+                  </span>
                   <span className="text-[11px] font-medium text-slate-400">
                     Click letter badge or 'Set Correct' to choose correct answer
                   </span>

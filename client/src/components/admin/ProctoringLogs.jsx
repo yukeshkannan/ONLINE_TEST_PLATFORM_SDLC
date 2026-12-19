@@ -34,9 +34,11 @@ const ProctoringLogs = () => {
   }, []);
 
   useEffect(() => {
-    fetchLogs();
+    fetchLogs().catch((err) => console.error('Failed to load proctoring logs:', err));
     // Auto-refresh every 30 seconds silently
-    const interval = setInterval(() => fetchLogs(true), 30000);
+    const interval = setInterval(() => {
+      fetchLogs(true).catch((err) => console.error('Failed to refresh proctoring logs:', err));
+    }, 30000);
     return () => clearInterval(interval);
   }, [fetchLogs]);
 
@@ -88,7 +90,7 @@ const ProctoringLogs = () => {
 
     if (cleared) {
       toast.success(`Assessment clearance granted and violation log reset for ${studentName}.`, { id: loadToastId });
-      fetchLogs();
+      await fetchLogs();
     } else {
       toast.error(`Record not found or already cleared for ${studentName}.`, { id: loadToastId });
     }
@@ -309,7 +311,16 @@ const ProctoringLogs = () => {
                     >
                       {/* Row Item */}
                       <div
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={isExpanded}
                         onClick={() => setExpandedLog(isExpanded ? null : log._id)}
+                        onKeyDown={(e) => {
+                          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            setExpandedLog(isExpanded ? null : log._id);
+                          }
+                        }}
                         className={`p-5 sm:px-6 hover:bg-slate-50/80 transition-all cursor-pointer flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
                           isExpanded ? 'bg-slate-50/60' : ''
                         }`}

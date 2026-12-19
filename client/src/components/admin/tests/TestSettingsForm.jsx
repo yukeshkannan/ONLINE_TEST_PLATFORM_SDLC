@@ -81,10 +81,11 @@ const TestSettingsForm = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Test Title */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <label htmlFor="test-settings-title" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Test Title *
               </label>
               <input
+                id="test-settings-title"
                 required
                 type="text"
                 placeholder="e.g. Mid-Term Evaluation on React & Node.js"
@@ -96,10 +97,11 @@ const TestSettingsForm = ({
 
             {/* Subject */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <label htmlFor="test-settings-subject" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Subject / Category *
               </label>
               <input
+                id="test-settings-subject"
                 required
                 type="text"
                 placeholder="e.g. Computer Science / Web Development"
@@ -113,11 +115,12 @@ const TestSettingsForm = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
             {/* Test Duration */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <label htmlFor="test-settings-duration" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Duration (Minutes) *
               </label>
               <div className="relative flex items-center">
                 <input
+                  id="test-settings-duration"
                   required
                   type="number"
                   min="1"
@@ -133,7 +136,7 @@ const TestSettingsForm = ({
             {/* Pass Mark */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <label htmlFor="test-settings-pass-mark" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   Pass Mark *
                 </label>
                 <span className="text-[10px] font-extrabold text-[#004f90] bg-[#004f90]/10 px-1.5 py-0.5 rounded">
@@ -142,6 +145,7 @@ const TestSettingsForm = ({
               </div>
               <div className="relative flex items-center">
                 <input
+                  id="test-settings-pass-mark"
                   type="number"
                   min="1"
                   max={questionsCount || 999}
@@ -156,11 +160,12 @@ const TestSettingsForm = ({
 
             {/* Status Dropdown */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <label htmlFor="test-settings-status" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Assessment Status
               </label>
               <div className="relative flex items-center">
                 <select
+                  id="test-settings-status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                   className="w-full bg-white border border-slate-200 focus:border-[#004f90] rounded-lg h-10 pl-3.5 pr-10 text-xs font-semibold text-slate-800 outline-none cursor-pointer appearance-none"
@@ -175,11 +180,12 @@ const TestSettingsForm = ({
 
             {/* Result Visibility Dropdown */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <label htmlFor="test-settings-result-visibility" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Result Visibility
               </label>
               <div className="relative flex items-center">
                 <select
+                  id="test-settings-result-visibility"
                   value={showResultsToStudents ? "true" : "false"}
                   onChange={(e) => setShowResultsToStudents(e.target.value === "true")}
                   className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 rounded-xl h-10 pl-3.5 pr-10 text-xs font-semibold text-slate-800 outline-none cursor-pointer appearance-none shadow-2xs transition-all"
@@ -213,12 +219,13 @@ const TestSettingsForm = ({
         <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Start Date & Time */}
           <div className="space-y-3 bg-slate-50/60 p-4.5 rounded-xl border border-slate-200/80">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <label htmlFor="test-settings-start-date" className="text-xs font-bold text-slate-700 uppercase tracking-wider">
               Start Date & Time *
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
+                id="test-settings-start-date"
                 required
                 type="date"
                 value={startDate}
@@ -265,12 +272,13 @@ const TestSettingsForm = ({
 
           {/* End Date & Time */}
           <div className="space-y-3 bg-slate-50/60 p-4.5 rounded-xl border border-slate-200/80">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <label htmlFor="test-settings-end-date" className="text-xs font-bold text-slate-700 uppercase tracking-wider">
               End Date & Time *
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
+                id="test-settings-end-date"
                 required
                 type="date"
                 value={endDate}
@@ -380,9 +388,9 @@ const TestSettingsForm = ({
               {/* 1. Target Skill Course / Batch */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                     Target Skill Courses & Batches
-                  </label>
+                  </span>
                   <span className="text-xs font-semibold text-[#004f90]">
                     {selectedBatches.includes('All Batches') ? 'All Batches Active' : `${selectedBatches.length} Selected`}
                   </span>
@@ -422,9 +430,9 @@ const TestSettingsForm = ({
               {/* 2. Target Departments */}
               <div className="space-y-2.5 pt-4 border-t border-slate-100">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                     Target Engineering Departments
-                  </label>
+                  </span>
                   <span className="text-xs font-semibold text-[#004f90]">
                     {selectedDepts.includes('All Departments') ? 'Cross-Department Active' : `${selectedDepts.length} Selected`}
                   </span>
@@ -464,9 +472,9 @@ const TestSettingsForm = ({
               {/* 3. Target Academic Years */}
               <div className="space-y-2.5 pt-4 border-t border-slate-100">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                     Target Academic Years
-                  </label>
+                  </span>
                   <span className="text-xs font-semibold text-[#004f90]">
                     {selectedYears.includes('All Years') ? 'All Years Active' : `${selectedYears.length} Selected`}
                   </span>
@@ -508,9 +516,9 @@ const TestSettingsForm = ({
               {/* SDLC Professional Courses Selection */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                     Target SDLC Professional Courses
-                  </label>
+                  </span>
                   <span className="text-xs font-semibold text-[#004f90]">
                     {selectedBatches.includes('All Batches') ? 'All SDLC Courses Active' : `${selectedBatches.length} Selected`}
                   </span>
@@ -550,9 +558,9 @@ const TestSettingsForm = ({
               {/* SDLC District Branch Centers */}
               <div className="space-y-2.5 pt-4 border-t border-slate-100">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                     Target SDLC District Branch Centers
-                  </label>
+                  </span>
                   <span className="text-xs font-semibold text-[#004f90]">
                     {selectedCenters.includes('All Branches') ? 'All Branches Active' : `${selectedCenters.length} Selected`}
                   </span>
@@ -611,10 +619,11 @@ const TestSettingsForm = ({
 
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <label htmlFor="test-settings-description" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Assessment Overview / Description
             </label>
             <textarea
+              id="test-settings-description"
               rows={3}
               placeholder="e.g. Evaluation test covering core concepts, algorithms, and dynamic programming..."
               value={description}
@@ -624,10 +633,11 @@ const TestSettingsForm = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <label htmlFor="test-settings-instructions" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Candidate Exam Instructions
             </label>
             <textarea
+              id="test-settings-instructions"
               rows={3}
               placeholder="e.g. 1. Do not switch tabs. 2. Ensure stable internet connection. 3. Attempts close automatically..."
               value={instructions}

@@ -25,7 +25,7 @@ const UserList = () => {
     name: '',
     email: '',
     role: 'trainer',
-    password: 'Trainer@123'
+    password: ''
   });
 
   // Fetch SDLC trainer roster from the server
@@ -42,7 +42,7 @@ const UserList = () => {
   };
 
   useEffect(() => {
-    fetchUsers();
+    fetchUsers().catch((err) => console.error('Failed to load users:', err));
   }, []);
 
   // Reset page to 1 if search term changes
@@ -71,6 +71,10 @@ const UserList = () => {
     if (!formData.name.trim() || !formData.email.trim() || !formData.password.trim()) {
       return toast.error('Please complete all required fields.');
     }
+    const pwd = formData.password;
+    if (pwd.length < 8 || !/[A-Z]/.test(pwd) || !/[a-z]/.test(pwd) || !/\d/.test(pwd) || !/[^A-Za-z0-9]/.test(pwd)) {
+      return toast.error('Trainer password must be 8+ chars with uppercase, lowercase, number, and special character.');
+    }
 
     const loader = toast.loading('Registering trainer account...');
     try {
@@ -88,9 +92,9 @@ const UserList = () => {
         name: '',
         email: '',
         role: 'trainer',
-        password: 'Trainer@123'
+        password: ''
       });
-      fetchUsers();
+      await fetchUsers();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to register trainer account.', { id: loader });
     }
@@ -110,7 +114,7 @@ const UserList = () => {
     try {
       await api.delete(`/auth/admins/${id}`);
       toast.success(`Trainer account for ${name} deleted successfully.`, { id: loader });
-      fetchUsers();
+      await fetchUsers();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete trainer account.', { id: loader });
     } finally {
@@ -370,10 +374,11 @@ const UserList = () => {
                 
                 {/* FULL NAME */}
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <label htmlFor="add-trainer-name" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Full Name *
                   </label>
                   <input
+                    id="add-trainer-name"
                     required
                     type="text"
                     placeholder="e.g. Ramesh Kumar"
@@ -385,10 +390,11 @@ const UserList = () => {
 
                 {/* EMAIL ADDRESS */}
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <label htmlFor="add-trainer-email" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Email Address *
                   </label>
                   <input
+                    id="add-trainer-email"
                     required
                     type="email"
                     placeholder="e.g. ramesh@sdlc.com"
@@ -400,11 +406,12 @@ const UserList = () => {
 
                 {/* INITIAL PASSWORD */}
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <label htmlFor="add-trainer-password" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Initial Access Password *
                   </label>
                   <div className="relative flex items-center">
                     <input
+                      id="add-trainer-password"
                       required
                       type="text"
                       placeholder="Enter access password"

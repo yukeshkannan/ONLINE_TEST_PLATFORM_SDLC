@@ -1,11 +1,13 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
 import dotenv from 'dotenv';
 import Admin from './models/Admin.js';
 import Student from './models/Student.js';
 import Test from './models/Test.js';
 import Question from './models/Question.js';
 import Result from './models/Result.js';
+import { BCRYPT_ROUNDS, validateStrongPassword } from './utils/passwordPolicy.js';
 
 dotenv.config();
 
@@ -13,6 +15,26 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/mcq-te
 
 const seedDatabase = async () => {
   try {
+    if (process.env.NODE_ENV === 'production' && !process.argv.includes('--force')) {
+      console.error('Refusing to run destructive seed in production mode. Use `npm run bootstrap:admin` to provision an admin safely, or pass --force if you truly intend to wipe the database.');
+      process.exit(1);
+    }
+
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@sdlc.in').trim().toLowerCase();
+    const adminName = (process.env.ADMIN_NAME || 'System Admin').trim();
+    const providedAdminPassword = process.env.ADMIN_PASSWORD || '';
+    let generatedPassword = null;
+
+    if (providedAdminPassword) {
+      const check = validateStrongPassword(providedAdminPassword);
+      if (!check.valid) {
+        throw new Error(`ADMIN_PASSWORD rejected: ${check.message}`);
+      }
+    } else {
+      generatedPassword = `${randomBytes(9).toString('base64url')}!A1`;
+    }
+    const adminPasswordPlain = providedAdminPassword || generatedPassword;
+
     console.log('Connecting to database...');
     await mongoose.connect(MONGODB_URI);
     console.log('Database connected successfully.');
@@ -28,28 +50,21 @@ const seedDatabase = async () => {
 
     // 2. Generate Hashed Passwords
     console.log('Hashing passwords...');
-    const adminPasswordHash = await bcrypt.hash('admin123', 12);
-    const studentPasswordHash = await bcrypt.hash('Student@123', 12);
+    const adminPasswordHash = await bcrypt.hash(adminPasswordPlain, BCRYPT_ROUNDS);
 
-    // 3. Create 2 Admin Accounts
-    console.log('Creating Admin records...');
+    // 3. Create Admin Account
+    console.log('Creating Admin record...');
     const admins = await Admin.insertMany([
       {
-        name: 'System Admin',
-        email: 'admin@gmail.com',
+        name: adminName,
+        email: adminEmail,
         password: adminPasswordHash,
-        department: 'CSE',
-        role: 'admin'
-      },
-      {
-        name: 'Prof. Alan Turing',
-        email: 'alan.turing@college.edu',
-        password: adminPasswordHash,
-        department: 'IT',
-        role: 'admin'
+        department: process.env.ADMIN_DEPARTMENT || 'CSE',
+        role: 'admin',
+        passwordChangedAt: new Date()
       }
     ]);
-    console.log(`Successfully seeded ${admins.length} Admins.`);
+    console.log(`Successfully seeded ${admins.length} Admin.`);
     const adminId = admins[0]._id;
 
     // 4. Create 10 Student Accounts
@@ -370,9 +385,8 @@ const seedDatabase = async () => {
     console.log('======================================================');
     console.log('Credentials Summary:');
     console.log('-------------------');
-    console.log('ADMINS:');
-    console.log('  1. admin@gmail.com          | admin123');
-    console.log('  2. alan.turing@college.edu  | admin123');
+    console.log('ADMIN:');
+    console.log(`  1. ${adminEmail} | ${generatedPassword ? `Generated password (dev only): ${generatedPassword}` : '(using ADMIN_PASSWORD from env)'}`);
     console.log('STUDENTS (Username is Email | Password is Roll Number):');
     console.log('  1. John Doe      | Email: john@gmail.com    | Password: CS23001');
     console.log('  2. Alice Smith   | Email: alice@gmail.com   | Password: CS23002');
@@ -394,4 +408,7 @@ const seedDatabase = async () => {
   }
 };
 
-seedDatabase();
+seedDatabase().catch((error) => {
+  console.error('Unhandled seeding error:', error);
+  process.exit(1);
+});

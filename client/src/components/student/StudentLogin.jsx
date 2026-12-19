@@ -33,7 +33,7 @@ const StudentLogin = ({ onClose, onAdminRedirect }) => {
     try {
       await loginStudent(identifier.trim(), password, false, loginType);
       toast.success('Authentication successful. Loading your dashboard...');
-      navigate('/student/dashboard');
+      await Promise.resolve(navigate('/student/dashboard'));
     } catch (err) {
       toast.error(err || 'Authentication failed. Please check your credentials.');
     } finally {

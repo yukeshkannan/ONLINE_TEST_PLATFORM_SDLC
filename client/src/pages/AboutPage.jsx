@@ -26,9 +26,9 @@ const AboutPage = () => {
 
   const handleAction = () => {
     if (isAuthenticated && user?.role === 'student') {
-      navigate('/student/dashboard');
+      Promise.resolve(navigate('/student/dashboard')).catch((err) => console.error('Navigation error:', err));
     } else {
-      navigate('/login');
+      Promise.resolve(navigate('/login')).catch((err) => console.error('Navigation error:', err));
     }
   };
 

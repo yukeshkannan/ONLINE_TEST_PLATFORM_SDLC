@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, ArrowLeft, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import api from '../utils/api.js';
 import ClockLoader from '../components/shared/ClockLoader.jsx';
 
 const AdminLogin = () => {
@@ -36,12 +36,8 @@ const AdminLogin = () => {
     setOtpLoading(true);
     const loader = toast.loading('Dispatching verification code...');
     try {
-      const axiosApi = axios.create({
-        baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-        withCredentials: true
-      });
-      await axiosApi.post('/auth/admin/forgot-password', { email: forgotEmail.trim() });
-      toast.success(`Verification code sent to ${forgotEmail}`, { id: loader });
+      await api.post('/auth/admin/forgot-password', { email: forgotEmail.trim() });
+      toast.success('If an account exists for this email, a verification code has been sent.', { id: loader });
       setForgotStep(2);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Unable to send security verification code.', { id: loader });
@@ -59,11 +55,7 @@ const AdminLogin = () => {
     setOtpLoading(true);
     const loader = toast.loading('Verifying security code...');
     try {
-      const axiosApi = axios.create({
-        baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-        withCredentials: true
-      });
-      await axiosApi.post('/auth/admin/verify-otp', { email: forgotEmail.trim(), otp: otp.trim() });
+      await api.post('/auth/admin/verify-otp', { email: forgotEmail.trim(), otp: otp.trim() });
       toast.success('Security code verified successfully.', { id: loader });
       setForgotStep(3);
     } catch (err) {
@@ -81,18 +73,14 @@ const AdminLogin = () => {
     if (newPassword !== confirmNewPassword) {
       return toast.error('Passwords do not match. Please verify your entry.');
     }
-    if (newPassword.length < 6) {
-      return toast.error('Password must be at least 6 characters long.');
+    if (newPassword.length < 8 || !/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/\d/.test(newPassword) || !/[^A-Za-z0-9]/.test(newPassword)) {
+      return toast.error('Password must be 8+ chars with uppercase, lowercase, number, and special character.');
     }
 
     setOtpLoading(true);
     const loader = toast.loading('Updating password credentials...');
     try {
-      const axiosApi = axios.create({
-        baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-        withCredentials: true
-      });
-      await axiosApi.post('/auth/admin/reset-password', { 
+      await api.post('/auth/admin/reset-password', { 
         email: forgotEmail.trim(), 
         otp: otp.trim(), 
         newPassword 
@@ -125,7 +113,7 @@ const AdminLogin = () => {
       } else {
         toast.success('Authentication successful. Welcome back, Administrator!');
       }
-      navigate('/admin/dashboard');
+      await Promise.resolve(navigate('/admin/dashboard'));
     } catch (err) {
       toast.error(err || 'Authentication failed. Please check your credentials.');
     } finally {
@@ -209,7 +197,7 @@ const AdminLogin = () => {
               
               {/* Field 1: Email Address */}
               <div className="space-y-1.5 flex flex-col">
-                <label className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">
+                <label htmlFor="admin-login-email" className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">
                   Faculty / Admin Email Address *
                 </label>
                 <div className="relative flex items-center">
@@ -217,6 +205,7 @@ const AdminLogin = () => {
                     <Mail className="h-4 w-4" />
                   </span>
                   <input
+                    id="admin-login-email"
                     required
                     type="email"
                     placeholder="admin@sdlc.in"
@@ -231,7 +220,7 @@ const AdminLogin = () => {
 
               {/* Field 2: Password */}
               <div className="space-y-1.5 flex flex-col">
-                <label className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">
+                <label htmlFor="admin-login-password" className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">
                   Password *
                 </label>
                 <div className="relative flex items-center">
@@ -239,6 +228,7 @@ const AdminLogin = () => {
                     <Lock className="h-4 w-4" />
                   </span>
                   <input
+                    id="admin-login-password"
                     required
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Enter your password"
@@ -366,12 +356,13 @@ const AdminLogin = () => {
                     Enter your registered faculty email address. We will send a 6-digit verification code to reset your password.
                   </p>
                   <div className="space-y-1.5 flex flex-col">
-                    <label className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">Email Address</label>
+                    <label htmlFor="admin-forgot-email" className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">Email Address</label>
                     <div className="relative flex items-center">
                       <span className="absolute left-3 text-slate-400 pointer-events-none">
                         <Mail className="h-4 w-4" />
                       </span>
                       <input
+                        id="admin-forgot-email"
                         required
                         type="email"
                         placeholder="name@college.edu"
@@ -403,12 +394,13 @@ const AdminLogin = () => {
                     A verification code has been sent to <span className="font-bold text-slate-800">{forgotEmail}</span>. Enter the 6-digit code below.
                   </p>
                   <div className="space-y-1.5 flex flex-col">
-                    <label className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">Verification Code (OTP)</label>
+                    <label htmlFor="admin-forgot-otp" className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">Verification Code (OTP)</label>
                     <div className="relative flex items-center">
                       <span className="absolute left-3 text-slate-400 pointer-events-none">
                         <Lock className="h-4 w-4" />
                       </span>
                       <input
+                        id="admin-forgot-otp"
                         required
                         type="text"
                         placeholder="Enter 6-digit code"
@@ -451,15 +443,16 @@ const AdminLogin = () => {
                   <div className="space-y-3">
                     {/* New Password */}
                     <div className="space-y-1.5 flex flex-col">
-                      <label className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">New Password</label>
+                      <label htmlFor="admin-reset-new-password" className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">New Password</label>
                       <div className="relative flex items-center">
                         <span className="absolute left-3 text-slate-400 pointer-events-none">
                           <Lock className="h-4 w-4" />
                         </span>
                         <input
+                          id="admin-reset-new-password"
                           required
                           type={forgotShowPassword ? 'text' : 'password'}
-                          placeholder="At least 6 characters"
+                          placeholder="8+ chars (A-Z, a-z, 0-9, symbol)"
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           disabled={otpLoading}
@@ -476,12 +469,13 @@ const AdminLogin = () => {
                     </div>
                     {/* Confirm Password */}
                     <div className="space-y-1.5 flex flex-col">
-                      <label className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">Confirm New Password</label>
+                      <label htmlFor="admin-reset-confirm-password" className="text-[11px] font-extrabold text-slate-700 tracking-wider uppercase">Confirm New Password</label>
                       <div className="relative flex items-center">
                         <span className="absolute left-3 text-slate-400 pointer-events-none">
                           <Lock className="h-4 w-4" />
                         </span>
                         <input
+                          id="admin-reset-confirm-password"
                           required
                           type={forgotShowPassword ? 'text' : 'password'}
                           placeholder="Re-enter password"

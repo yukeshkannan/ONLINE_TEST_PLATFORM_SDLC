@@ -54,7 +54,7 @@ const AnimatedCounter = ({ target, duration = 1800, prefix = '', suffix = '', de
   useEffect(() => {
     if (!hasAnimated) return;
 
-    const end = parseFloat(target);
+    const end = Number.parseFloat(target);
     const startTime = performance.now();
 
     const updateCounter = (currentTime) => {
@@ -127,15 +127,15 @@ const LandingPage = ({ onEnterPortal }) => {
 
   useEffect(() => {
     if (location.state?.openLogin) {
-      navigate('/login', { replace: true });
+      Promise.resolve(navigate('/login', { replace: true })).catch((err) => console.error('Navigation error:', err));
     }
   }, [location, navigate]);
 
   const handleStartExam = () => {
     if (isAuthenticated && user?.role === 'student') {
-      navigate('/student/dashboard');
+      Promise.resolve(navigate('/student/dashboard')).catch((err) => console.error('Navigation error:', err));
     } else {
-      navigate('/login');
+      Promise.resolve(navigate('/login')).catch((err) => console.error('Navigation error:', err));
     }
   };
 
@@ -528,8 +528,9 @@ const LandingPage = ({ onEnterPortal }) => {
                 <form onSubmit={handleContactSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1 text-left">
-                      <label className="text-xs font-bold text-slate-700">Full Name</label>
-                      <input 
+                      <label htmlFor="landing-contact-name" className="text-xs font-bold text-slate-700">Full Name</label>
+                      <input
+                        id="landing-contact-name"
                         required
                         value={contactForm.name}
                         onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
@@ -540,8 +541,9 @@ const LandingPage = ({ onEnterPortal }) => {
                     </div>
 
                     <div className="space-y-1 text-left">
-                      <label className="text-xs font-bold text-slate-700">Email Address</label>
-                      <input 
+                      <label htmlFor="landing-contact-email" className="text-xs font-bold text-slate-700">Email Address</label>
+                      <input
+                        id="landing-contact-email"
                         required
                         value={contactForm.email}
                         onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
@@ -553,8 +555,9 @@ const LandingPage = ({ onEnterPortal }) => {
                   </div>
 
                   <div className="space-y-1 text-left">
-                    <label className="text-xs font-bold text-slate-700">Message / Inquiry</label>
-                    <textarea 
+                    <label htmlFor="landing-contact-message" className="text-xs font-bold text-slate-700">Message / Inquiry</label>
+                    <textarea
+                      id="landing-contact-message"
                       required
                       value={contactForm.message}
                       onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}

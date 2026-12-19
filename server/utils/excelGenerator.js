@@ -4,6 +4,27 @@ import Question from '../models/Question.js';
 import Student from '../models/Student.js';
 import Result from '../models/Result.js';
 
+export const stripHtmlTags = (value) => {
+  if (typeof value !== 'string') return '';
+  let result = '';
+  let i = 0;
+  while (i < value.length) {
+    const openIdx = value.indexOf('<', i);
+    if (openIdx === -1) {
+      result += value.slice(i);
+      break;
+    }
+    const closeIdx = value.indexOf('>', openIdx + 1);
+    if (closeIdx === -1) {
+      result += value.slice(i);
+      break;
+    }
+    result += value.slice(i, openIdx);
+    i = closeIdx + 1;
+  }
+  return result;
+};
+
 export const generateExcelReport = async (testId) => {
   // 1. Fetch all data
   const test = await Test.findById(testId).populate('createdBy', 'name email');
@@ -288,7 +309,7 @@ export const generateExcelReport = async (testId) => {
 
     const rowData = [
       q.order || index + 1,
-      q.questionText.replace(/<[^>]*>/g, ''), // Strip tags for neat display
+      stripHtmlTags(q.questionText), // Strip tags for neat display
       correctAttempts,
       wrongAttempts,
       skipCount,

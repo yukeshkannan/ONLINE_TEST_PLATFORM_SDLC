@@ -23,11 +23,15 @@ const MainNavbar = ({ onEnterPortal }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const safeNavigate = (path) => {
+    Promise.resolve(navigate(path)).catch((err) => console.error('Navigation error:', err));
+  };
+
   const handleStartExam = () => {
     if (isAuthenticated && user?.role === 'student') {
-      navigate('/student/dashboard');
+      safeNavigate('/student/dashboard');
     } else {
-      navigate('/login');
+      safeNavigate('/login');
     }
   };
 
@@ -171,7 +175,7 @@ const MainNavbar = ({ onEnterPortal }) => {
                 <button 
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    navigate('/admin/dashboard');
+                    safeNavigate('/admin/dashboard');
                   }}
                   className="bg-[#004f90] text-white w-full py-2.5 rounded-lg text-sm font-bold text-center shadow-sm cursor-pointer flex items-center justify-center space-x-1.5"
                 >
@@ -182,7 +186,7 @@ const MainNavbar = ({ onEnterPortal }) => {
                 <button 
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    navigate('/login');
+                    safeNavigate('/login');
                   }}
                   className="bg-primary text-on-primary w-full py-2.5 rounded-lg text-sm font-bold text-center shadow-sm cursor-pointer"
                 >

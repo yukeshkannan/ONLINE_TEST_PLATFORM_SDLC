@@ -10,6 +10,7 @@ import StudentList from '../components/admin/StudentList.jsx';
 import UserList from '../components/admin/UserList.jsx';
 import ProctoringLogs from '../components/admin/ProctoringLogs.jsx';
 import CourseManagement from '../components/admin/CourseManagement.jsx';
+import ChangePasswordModal from '../components/admin/ChangePasswordModal.jsx';
 import api from '../utils/api.js';
 import { parsePdfToText } from '../utils/pdfParser.js';
 import { parseTextToQuestions } from '../utils/questionParser.js';
@@ -26,6 +27,7 @@ const AdminDashboard = ({ tab }) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
   const [activeTab, setActiveTab] = useState(tab || 'dashboard');
   const [tests, setTests] = useState([]);
   const [loadingTests, setLoadingTests] = useState(false);
@@ -40,7 +42,7 @@ const AdminDashboard = ({ tab }) => {
   const formatDateTimeShort = (dateStr) => {
     if (!dateStr) return 'N/A';
     const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return 'N/A';
+    if (Number.isNaN(d.getTime())) return 'N/A';
     return `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}`;
   };
 
@@ -136,8 +138,8 @@ const AdminDashboard = ({ tab }) => {
 
   const constructDateTime = (dateStr, hourStr, minuteStr, ampmStr) => {
     if (!dateStr) return new Date();
-    let hour = parseInt(hourStr, 10);
-    const minute = parseInt(minuteStr, 10);
+    let hour = Number.parseInt(hourStr, 10);
+    const minute = Number.parseInt(minuteStr, 10);
     if (hour === 0) {
       hour = ampmStr === 'PM' ? 12 : 0;
     } else {
@@ -265,14 +267,14 @@ const AdminDashboard = ({ tab }) => {
     });
 
     const calculatedTotalMarks = questionsPayload.length;
-    const calculatedPassMark = bulkPassMark !== '' && !isNaN(Number(bulkPassMark))
+    const calculatedPassMark = bulkPassMark !== '' && !Number.isNaN(Number(bulkPassMark))
       ? Math.max(1, Math.min(calculatedTotalMarks, Number(bulkPassMark)))
       : Math.ceil(calculatedTotalMarks * 0.4);
 
     const startTime = constructDateTime(bulkStartDate, bulkStartHour, bulkStartMinute, bulkStartAmpm);
     const endTime = constructDateTime(bulkEndDate, bulkEndHour, bulkEndMinute, bulkEndAmpm);
 
-    if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+    if (Number.isNaN(startTime.getTime()) || Number.isNaN(endTime.getTime())) {
       return toast.error('Please select valid start and end dates.');
     }
     if (endTime <= startTime) {
@@ -328,7 +330,7 @@ const AdminDashboard = ({ tab }) => {
       setBulkEndAmpm('PM');
       setParsedBulkQuestions([]);
       setShowBulkCreateModal(false);
-      fetchTestsList();
+      await fetchTestsList();
     } catch (err) {
       console.error(err);
       if (err.isAuthExpired || err.response?.status === 401) {
@@ -347,7 +349,7 @@ const AdminDashboard = ({ tab }) => {
 
   useEffect(() => {
     if (!loading && (!isAuthenticated || (user?.role !== 'admin' && user?.role !== 'trainer'))) {
-      navigate('/admin/login');
+      Promise.resolve(navigate('/admin/login')).catch((err) => console.error('Navigation error:', err));
     }
   }, [isAuthenticated, user, loading, navigate]);
 
@@ -365,7 +367,7 @@ const AdminDashboard = ({ tab }) => {
 
   useEffect(() => {
     if (isAuthenticated && (user?.role === 'admin' || user?.role === 'trainer')) {
-      fetchTestsList();
+      fetchTestsList().catch((err) => console.error('Failed to load tests list:', err));
     }
   }, [isAuthenticated, user]);
 
@@ -395,7 +397,7 @@ const AdminDashboard = ({ tab }) => {
     try {
       await api.post(`/tests/${testId}/duplicate`);
       toast.success('Assessment paper duplicated successfully as a draft.', { id: loader });
-      fetchTestsList();
+      await fetchTestsList();
     } catch (err) {
       toast.error('Failed to duplicate assessment paper.', { id: loader });
     }
@@ -418,7 +420,7 @@ const AdminDashboard = ({ tab }) => {
     try {
       await api.delete(`/tests/${testId}`);
       toast.success('Assessment paper deleted successfully.', { id: loader });
-      fetchTestsList();
+      await fetchTestsList();
     } catch (err) {
       toast.error('Failed to delete assessment paper.', { id: loader });
     } finally {
@@ -463,7 +465,7 @@ const AdminDashboard = ({ tab }) => {
       
       {/* Sidebar Column (Full Height) */}
       <aside className="shrink-0 hidden md:block h-screen sticky top-0 z-50">
-        <Sidebar />
+        <Sidebar onChangePassword={() => setShowChangePassword(true)} />
       </aside>
 
       {/* Main Workspace Frame */}
@@ -530,13 +532,46 @@ const AdminDashboard = ({ tab }) => {
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                <div className="flex-1" onClick={() => setIsMobileMenuOpen(false)}>
-                  <Sidebar />
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className="flex-1"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' || (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' '))) {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                    }
+                  }}
+                >
+                  <Sidebar onChangePassword={() => { setIsMobileMenuOpen(false); setShowChangePassword(true); }} />
                 </div>
               </motion.div>
             </>
           )}
         </AnimatePresence>
+
+        {/* First-login password rotation banner */}
+        {user?.mustChangePassword && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+            <div className="flex items-center space-x-2 font-medium">
+              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+              <span>Security notice: You are using an initial bootstrap password. Please set a new private password now.</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowChangePassword(true)}
+              className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition-colors cursor-pointer"
+            >
+              Change Password
+            </button>
+          </div>
+        )}
+
+        <ChangePasswordModal
+          isOpen={showChangePassword}
+          onClose={() => setShowChangePassword(false)}
+        />
 
         {/* Content Workspace Panel */}
         <main className="flex-1 p-6 md:p-8 overflow-y-auto max-h-[calc(100vh-4rem)] bg-[#f8fafc]">
@@ -1005,7 +1040,7 @@ const AdminDashboard = ({ tab }) => {
               onSave={() => {
                 setSearchParams({});
                 setActiveTab('tests');
-                fetchTestsList();
+                fetchTestsList().catch((err) => console.error('Failed to refresh tests list:', err));
               }}
               onCancel={() => {
                 setSearchParams({});
@@ -1020,7 +1055,7 @@ const AdminDashboard = ({ tab }) => {
               onSave={() => {
                 setSearchParams({});
                 setActiveTab('tests');
-                fetchTestsList();
+                fetchTestsList().catch((err) => console.error('Failed to refresh tests list:', err));
               }}
               onCancel={() => {
                 setSearchParams({});
@@ -1036,7 +1071,7 @@ const AdminDashboard = ({ tab }) => {
                 setSelectedTest(null);
                 setSearchParams({});
                 setActiveTab('tests');
-                fetchTestsList();
+                fetchTestsList().catch((err) => console.error('Failed to refresh tests list:', err));
               }}
             />
           )}
@@ -1048,7 +1083,7 @@ const AdminDashboard = ({ tab }) => {
                 setSelectedTest(null);
                 setSearchParams({});
                 setActiveTab('tests');
-                fetchTestsList();
+                fetchTestsList().catch((err) => console.error('Failed to refresh tests list:', err));
               }}
             />
           )}
@@ -1175,8 +1210,9 @@ const AdminDashboard = ({ tab }) => {
 
                   {/* Title */}
                   <div className="space-y-1.5 flex flex-col">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Test Title</label>
+                    <label htmlFor="bulk-test-title" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Test Title</label>
                     <input
+                      id="bulk-test-title"
                       required
                       type="text"
                       placeholder="e.g. MCQ Evaluation on Core React"
@@ -1188,8 +1224,9 @@ const AdminDashboard = ({ tab }) => {
 
                   {/* Subject */}
                   <div className="space-y-1.5 flex flex-col">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Subject</label>
+                    <label htmlFor="bulk-test-subject" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Subject</label>
                     <input
+                      id="bulk-test-subject"
                       required
                       type="text"
                       placeholder="e.g. CSE"
@@ -1201,8 +1238,9 @@ const AdminDashboard = ({ tab }) => {
 
                   {/* Duration */}
                   <div className="space-y-1.5 flex flex-col">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Duration (Minutes)</label>
+                    <label htmlFor="bulk-test-duration" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Duration (Minutes)</label>
                     <input
+                      id="bulk-test-duration"
                       required
                       type="number"
                       min="1"
@@ -1216,7 +1254,7 @@ const AdminDashboard = ({ tab }) => {
                   {/* Pass Mark Threshold Input & Presets */}
                   <div className="space-y-1.5 flex flex-col">
                     <div className="flex items-center justify-between pl-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Pass Mark Threshold</label>
+                      <label htmlFor="bulk-test-pass-mark" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Pass Mark Threshold</label>
                       <span className="text-[10px] font-extrabold text-[#004f90] bg-[#004f90]/10 px-1.5 py-0.5 rounded">
                         {parsedBulkQuestions.length > 0
                           ? `${Math.round(((bulkPassMark !== '' ? Number(bulkPassMark) : Math.ceil(parsedBulkQuestions.length * 0.4)) / parsedBulkQuestions.length) * 100)}%`
@@ -1224,6 +1262,7 @@ const AdminDashboard = ({ tab }) => {
                       </span>
                     </div>
                     <input
+                      id="bulk-test-pass-mark"
                       type="number"
                       min="1"
                       placeholder={`e.g. ${Math.ceil(parsedBulkQuestions.length * 0.4) || 40}`}
@@ -1251,9 +1290,10 @@ const AdminDashboard = ({ tab }) => {
                   {/* Status & Result Visibility */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div className="space-y-1.5 flex flex-col">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Status</label>
+                      <label htmlFor="bulk-test-status" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Status</label>
                       <div className="relative flex items-center">
                         <select
+                          id="bulk-test-status"
                           value={bulkStatus}
                           onChange={(e) => setBulkStatus(e.target.value)}
                           className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 rounded-xl py-2.5 px-3.5 pr-10 text-slate-800 text-xs font-semibold focus:outline-none transition-all outline-none cursor-pointer appearance-none shadow-2xs"
@@ -1267,9 +1307,10 @@ const AdminDashboard = ({ tab }) => {
                     </div>
 
                     <div className="space-y-1.5 flex flex-col">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Result Visibility</label>
+                      <label htmlFor="bulk-test-result-visibility" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Result Visibility</label>
                       <div className="relative flex items-center">
                         <select
+                          id="bulk-test-result-visibility"
                           defaultValue="true"
                           className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 rounded-xl py-2.5 px-3.5 pr-10 text-slate-800 text-xs font-semibold focus:outline-none transition-all outline-none cursor-pointer appearance-none shadow-2xs"
                         >
@@ -1287,9 +1328,10 @@ const AdminDashboard = ({ tab }) => {
 
                   {/* Department */}
                   <div className="space-y-1.5 flex flex-col">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Department</label>
+                    <label htmlFor="bulk-test-dept" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Department</label>
                     <div className="relative flex items-center">
                       <select
+                        id="bulk-test-dept"
                         value={bulkDept}
                         onChange={(e) => setBulkDept(e.target.value)}
                         className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 rounded-xl py-2.5 px-3.5 pr-10 text-slate-800 text-xs font-semibold focus:outline-none transition-all outline-none cursor-pointer appearance-none shadow-2xs"
@@ -1303,9 +1345,10 @@ const AdminDashboard = ({ tab }) => {
 
                   {/* Year */}
                   <div className="space-y-1.5 flex flex-col">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Academic Year</label>
+                    <label htmlFor="bulk-test-year" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Academic Year</label>
                     <div className="relative flex items-center">
                       <select
+                        id="bulk-test-year"
                         value={bulkYear}
                         onChange={(e) => setBulkYear(e.target.value)}
                         className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 rounded-xl py-2.5 px-3.5 pr-10 text-slate-800 text-xs font-semibold focus:outline-none transition-all outline-none cursor-pointer appearance-none shadow-2xs"
@@ -1322,9 +1365,10 @@ const AdminDashboard = ({ tab }) => {
 
                   {/* Batch */}
                   <div className="space-y-1.5 flex flex-col">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Batch / Track</label>
+                    <label htmlFor="bulk-test-batch" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">Batch / Track</label>
                     <div className="relative flex items-center">
                       <select
+                        id="bulk-test-batch"
                         value={bulkBatch}
                         onChange={(e) => setBulkBatch(e.target.value)}
                         className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 rounded-xl py-2.5 px-3.5 pr-10 text-slate-800 text-xs font-semibold focus:outline-none transition-all outline-none cursor-pointer appearance-none shadow-2xs"
@@ -1342,8 +1386,9 @@ const AdminDashboard = ({ tab }) => {
 
                   {/* Start Date & Time */}
                   <div className="space-y-1.5 flex flex-col bg-white border border-slate-200/80 p-3 rounded-xl shadow-xs">
-                    <label className="text-[10px] font-extrabold text-[#004f90] uppercase tracking-wider">Start Time (Opens)</label>
+                    <label htmlFor="bulk-test-start-date" className="text-[10px] font-extrabold text-[#004f90] uppercase tracking-wider">Start Time (Opens)</label>
                     <input
+                      id="bulk-test-start-date"
                       required
                       type="date"
                       value={bulkStartDate}
@@ -1388,8 +1433,9 @@ const AdminDashboard = ({ tab }) => {
 
                   {/* End Date & Time */}
                   <div className="space-y-1.5 flex flex-col bg-white border border-slate-200/80 p-3 rounded-xl shadow-xs">
-                    <label className="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider">End Time (Closes)</label>
+                    <label htmlFor="bulk-test-end-date" className="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider">End Time (Closes)</label>
                     <input
+                      id="bulk-test-end-date"
                       required
                       type="date"
                       value={bulkEndDate}

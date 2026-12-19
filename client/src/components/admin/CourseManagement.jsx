@@ -84,7 +84,7 @@ const CourseManagement = ({ initialTrack }) => {
   };
 
   useEffect(() => {
-    fetchAllCatalogData();
+    fetchAllCatalogData().catch((err) => console.error('Failed to load catalog data:', err));
   }, []);
 
   if (loading) {
@@ -134,7 +134,7 @@ const CourseManagement = ({ initialTrack }) => {
       }
 
       setShowDeptModal(false);
-      fetchAllCatalogData();
+      await fetchAllCatalogData();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to save department.', { id: loader });
     }
@@ -184,7 +184,7 @@ const CourseManagement = ({ initialTrack }) => {
       }
 
       setShowCourseModal(false);
-      fetchAllCatalogData();
+      await fetchAllCatalogData();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to save course.', { id: loader });
     }
@@ -229,7 +229,7 @@ const CourseManagement = ({ initialTrack }) => {
       }
 
       setShowCenterModal(false);
-      fetchAllCatalogData();
+      await fetchAllCatalogData();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to save branch.', { id: loader });
     }
@@ -251,7 +251,7 @@ const CourseManagement = ({ initialTrack }) => {
         await api.delete(`/cohorts/centers/${item._id}`);
       }
       toast.success('Record deleted successfully.', { id: loader });
-      fetchAllCatalogData();
+      await fetchAllCatalogData();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete record.', { id: loader });
     }
@@ -662,8 +662,9 @@ const CourseManagement = ({ initialTrack }) => {
 
                 <form onSubmit={handleSaveDept} className="space-y-4 text-xs">
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Department Code *</label>
+                    <label htmlFor="course-dept-code" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Department Code *</label>
                     <input
+                      id="course-dept-code"
                       type="text"
                       required
                       value={deptCode}
@@ -674,8 +675,9 @@ const CourseManagement = ({ initialTrack }) => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Department Full Name *</label>
+                    <label htmlFor="course-dept-name" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Department Full Name *</label>
                     <input
+                      id="course-dept-name"
                       type="text"
                       required
                       value={deptName}
@@ -686,8 +688,9 @@ const CourseManagement = ({ initialTrack }) => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Description</label>
+                    <label htmlFor="course-dept-desc" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Description</label>
                     <textarea
+                      id="course-dept-desc"
                       rows={3}
                       value={deptDesc}
                       onChange={(e) => setDeptDesc(e.target.value)}
@@ -756,8 +759,9 @@ const CourseManagement = ({ initialTrack }) => {
 
                 <form onSubmit={handleSaveCourse} className="space-y-4 text-xs">
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Course Name *</label>
+                    <label htmlFor="course-track-name" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Course Name *</label>
                     <input
+                      id="course-track-name"
                       type="text"
                       required
                       value={courseName}
@@ -768,8 +772,9 @@ const CourseManagement = ({ initialTrack }) => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Course Code</label>
+                    <label htmlFor="course-track-code" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Course Code</label>
                     <input
+                      id="course-track-code"
                       type="text"
                       value={courseCode}
                       onChange={(e) => setCourseCode(e.target.value)}
@@ -780,9 +785,10 @@ const CourseManagement = ({ initialTrack }) => {
 
                   {courseCategory === 'college' && (
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Department</label>
+                      <label htmlFor="course-track-dept" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Department</label>
                       <div className="relative flex items-center">
                         <select
+                          id="course-track-dept"
                           value={courseDept}
                           onChange={(e) => setCourseDept(e.target.value)}
                           className="w-full bg-white border border-slate-200 focus:border-[#004f90] rounded-lg h-10 pl-3 pr-8 text-xs font-semibold text-slate-800 outline-none cursor-pointer appearance-none"
@@ -798,8 +804,9 @@ const CourseManagement = ({ initialTrack }) => {
                   )}
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Description</label>
+                    <label htmlFor="course-track-desc" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Description</label>
                     <textarea
+                      id="course-track-desc"
                       rows={3}
                       value={courseDesc}
                       onChange={(e) => setCourseDesc(e.target.value)}

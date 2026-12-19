@@ -51,9 +51,9 @@ const StudentBulkModal = ({
           <div className="p-6 space-y-4 text-left">
             {/* Category Switcher Tabs */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Target Category
-              </label>
+              </span>
               <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
                 <button
                   type="button"

@@ -1,9 +1,9 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, PlusCircle, LogOut, Shield, ShieldAlert, BookOpen } from 'lucide-react';
+import { LayoutDashboard, Users, PlusCircle, LogOut, Shield, ShieldAlert, BookOpen, KeyRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 
-const Sidebar = () => {
+const Sidebar = ({ onChangePassword }) => {
   const { logout, user } = useAuth();
   const menuItems = [
     {
@@ -80,9 +80,24 @@ const Sidebar = () => {
         </div>
       </div>
 
-      {/* Footer / Logout Section */}
-      <div className="px-4">
+      {/* Footer / Security & Logout Section */}
+      <div className="px-4 space-y-1">
         <div className="border-t border-slate-100 my-4"></div>
+        {onChangePassword && (
+          <button
+            type="button"
+            onClick={onChangePassword}
+            className="w-full flex items-center justify-between px-6 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-[#004f90] transition-all duration-300 cursor-pointer"
+          >
+            <div className="flex items-center space-x-3.5">
+              <KeyRound className="h-4 w-4" />
+              <span>Change Password</span>
+            </div>
+            {user?.mustChangePassword && (
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" title="Password rotation recommended" />
+            )}
+          </button>
+        )}
         <button
           onClick={logout}
           className="w-full flex items-center space-x-3.5 px-6 py-3.5 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition-all duration-300 cursor-pointer"

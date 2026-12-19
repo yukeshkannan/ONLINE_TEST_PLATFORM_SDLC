@@ -69,7 +69,7 @@ const StudentList = ({ initialTrack }) => {
   const [studentForCredentials, setStudentForCredentials] = useState(null);
   const [studentToEdit, setStudentToEdit] = useState(null);
 
-  const getInitialFormData = (type = 'college', dept = '', center = '') => ({
+  const getInitialFormData = (type = 'college', dept = '', center = '', courseTrack = '') => ({
     name: '',
     email: '',
     dob: '',
@@ -78,7 +78,7 @@ const StudentList = ({ initialTrack }) => {
     batch: '',
     year: '3rd Year',
     enrollmentId: '',
-    courseTrack: '',
+    courseTrack,
     center: center || centersList[0]?.name || 'Karur'
   });
 
@@ -176,7 +176,7 @@ const StudentList = ({ initialTrack }) => {
 
   useEffect(() => {
     fetchMetadataCatalog();
-    fetchStudents();
+    fetchStudents().catch((err) => console.error('Failed to load students:', err));
   }, []);
 
   useEffect(() => {
@@ -339,7 +339,7 @@ const StudentList = ({ initialTrack }) => {
       toast.success('Student profile updated successfully.', { id: loader });
       setShowEditModal(false);
       setStudentToEdit(null);
-      fetchStudents();
+      await fetchStudents();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to update student profile.', { id: loader });
     }
@@ -486,7 +486,7 @@ const StudentList = ({ initialTrack }) => {
       if (data?.student) {
         setStudents(prev => [data.student, ...prev]);
       }
-      fetchStudents();
+      await fetchStudents();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to add student.', { id: loader });
     }
@@ -506,7 +506,7 @@ const StudentList = ({ initialTrack }) => {
     try {
       await api.delete(`/auth/students/${id}`);
       toast.success('Student deleted.', { id: loader });
-      fetchStudents();
+      await fetchStudents();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete student.', { id: loader });
     } finally {
@@ -578,6 +578,30 @@ const StudentList = ({ initialTrack }) => {
     return clean;
   };
 
+  const parseCsvRow = (line) => {
+    const cells = [];
+    let current = '';
+    let inQuotes = false;
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      if (ch === '"') {
+        if (inQuotes && line[j + 1] === '"') {
+          current += '"';
+          j++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ',' && !inQuotes) {
+        cells.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    cells.push(current.trim());
+    return cells;
+  };
+
   const parseCsvToStudents = (text, type) => {
     if (!text) return [];
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
@@ -598,7 +622,7 @@ const StudentList = ({ initialTrack }) => {
     const centerIdx = header.findIndex(h => h.includes('center') || h.includes('district') || h.includes('branch') || h.includes('location'));
 
     for (let i = 1; i < lines.length; i++) {
-      const row = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(item => item.trim().replace(/^"|"$/g, ''));
+      const row = parseCsvRow(lines[i]);
       if (row.length < 2) continue;
 
       const rawName = nameIdx !== -1 && row[nameIdx] ? row[nameIdx] : '';
@@ -725,7 +749,7 @@ const StudentList = ({ initialTrack }) => {
       setSelectedFile(null);
       setParsedStudents([]);
       setShowBulkModal(false);
-      fetchStudents();
+      await fetchStudents();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to import students.', { id: loader });
     }

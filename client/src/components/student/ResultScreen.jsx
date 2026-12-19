@@ -25,7 +25,7 @@ const ResultScreen = ({ resultId, onBack }) => {
         setLoading(false);
       }
     };
-    fetchResultDetails();
+    fetchResultDetails().catch((err) => console.error('Failed to load result details:', err));
   }, [resultId]);
 
   if (loading) {

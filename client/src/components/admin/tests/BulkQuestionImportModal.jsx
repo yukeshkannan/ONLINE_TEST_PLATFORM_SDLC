@@ -93,10 +93,11 @@ const BulkQuestionImportModal = ({
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
                         {pq.options.map(o => (
-                          <div 
-                            key={o.label} 
+                          <button
+                            type="button"
+                            key={o.label}
                             onClick={() => handleSetPreviewCorrectAnswer(pIndex, o.label)}
-                            className={`flex items-center gap-1.5 p-1.5 rounded-lg border transition cursor-pointer ${
+                            className={`w-full text-left flex items-center gap-1.5 p-1.5 rounded-lg border transition cursor-pointer ${
                               o.label === pq.correctAnswer 
                                 ? 'bg-blue-50/80 border-blue-300 font-bold text-[#004f90]' 
                                 : 'bg-slate-50/50 border-slate-200/80 text-slate-600 hover:bg-white'
@@ -108,7 +109,7 @@ const BulkQuestionImportModal = ({
                               {o.label}
                             </span>
                             <span className="truncate">{o.text || `(Empty option ${o.label})`}</span>
-                          </div>
+                          </button>
                         ))}
                       </div>
 

@@ -292,7 +292,7 @@ const CreateTest = ({ testToEdit, onSave, onCancel }) => {
           setLoadingQuestions(false);
         }
       };
-      fetchQuestions();
+      fetchQuestions().catch((err) => console.error('Failed to fetch questions:', err));
     }
   }, [testToEdit, isEditing]);
 
@@ -417,7 +417,7 @@ const CreateTest = ({ testToEdit, onSave, onCancel }) => {
     }
 
     const calculatedTotalMarks = questions.length;
-    const finalPassMark = customPassMark !== '' && !isNaN(Number(customPassMark))
+    const finalPassMark = customPassMark !== '' && !Number.isNaN(Number(customPassMark))
       ? Math.max(1, Math.min(calculatedTotalMarks, Number(customPassMark)))
       : Math.ceil(calculatedTotalMarks * 0.4);
 
@@ -499,7 +499,7 @@ const CreateTest = ({ testToEdit, onSave, onCancel }) => {
     }
   };
 
-  const currentPassMark = customPassMark !== '' && !isNaN(Number(customPassMark))
+  const currentPassMark = customPassMark !== '' && !Number.isNaN(Number(customPassMark))
     ? Number(customPassMark)
     : Math.ceil(questions.length * 0.4);
 

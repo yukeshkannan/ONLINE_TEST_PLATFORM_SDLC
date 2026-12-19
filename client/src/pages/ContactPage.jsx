@@ -166,8 +166,9 @@ const ContactPage = () => {
                   <form onSubmit={handleContactSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1 text-left">
-                        <label className="text-xs font-bold text-slate-700">Full Name</label>
-                        <input 
+                        <label htmlFor="contact-full-name" className="text-xs font-bold text-slate-700">Full Name</label>
+                        <input
+                          id="contact-full-name"
                           required
                           value={contactForm.name}
                           onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
@@ -178,8 +179,9 @@ const ContactPage = () => {
                       </div>
 
                       <div className="space-y-1 text-left">
-                        <label className="text-xs font-bold text-slate-700">Official Email</label>
-                        <input 
+                        <label htmlFor="contact-email" className="text-xs font-bold text-slate-700">Official Email</label>
+                        <input
+                          id="contact-email"
                           required
                           value={contactForm.email}
                           onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
@@ -191,8 +193,9 @@ const ContactPage = () => {
                     </div>
 
                     <div className="space-y-1 text-left">
-                      <label className="text-xs font-bold text-slate-700">Institutional Message / Inquiry</label>
-                      <textarea 
+                      <label htmlFor="contact-message" className="text-xs font-bold text-slate-700">Institutional Message / Inquiry</label>
+                      <textarea
+                        id="contact-message"
                         required
                         value={contactForm.message}
                         onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}

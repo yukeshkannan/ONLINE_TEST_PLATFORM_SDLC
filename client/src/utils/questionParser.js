@@ -51,14 +51,25 @@ export const parseTextToQuestions = (text) => {
 
   // Check if line contains multiple options horizontally (e.g., "A. Option 1   B. Option 2   C. Option 3   D. Option 4")
   const parseInlineOptions = (line) => {
-    const inlineRegex = /(?:^|[\s\t]+)(?:\(?([A-Da-d])[\)\.\:\-\]]|\[([A-Da-d])\])\s*([^\(A-Da-d\n\r]+?)(?=(?:[\s\t]+(?:\(?[A-Da-d][\)\.\:\-\]]|\[[A-Da-d]\]))|$)/gi;
-    const matches = [];
+    const markerRegex = /\(?([A-Da-d])[).:\-\]]|\[([A-Da-d])\]/g;
+    const markers = [];
     let match;
-    while ((match = inlineRegex.exec(line)) !== null) {
-      const label = (match[1] || match[2]).toUpperCase();
-      const optText = (match[3] || '').trim();
-      if (['A', 'B', 'C', 'D'].includes(label) && optText) {
-        matches.push({ label, text: optText });
+    while ((match = markerRegex.exec(line)) !== null) {
+      const idx = match.index;
+      const precededBySpace = idx === 0 || line[idx - 1] === ' ' || line[idx - 1] === '\t';
+      if (!precededBySpace) continue;
+      markers.push({
+        label: (match[1] || match[2]).toUpperCase(),
+        start: idx,
+        textStart: idx + match[0].length
+      });
+    }
+    const matches = [];
+    for (let i = 0; i < markers.length; i++) {
+      const end = i + 1 < markers.length ? markers[i + 1].start : line.length;
+      const optText = line.slice(markers[i].textStart, end).trim();
+      if (['A', 'B', 'C', 'D'].includes(markers[i].label) && optText) {
+        matches.push({ label: markers[i].label, text: optText });
       }
     }
     return matches;
@@ -66,10 +77,10 @@ export const parseTextToQuestions = (text) => {
 
   // Check if line is a single option (e.g. "A) Option text" or "(B) Option text" or "a. Option text")
   const parseSingleOption = (line) => {
-    const singleOptMatch = line.match(/^(?:\(?([A-Da-d])[\)\.\:\-\]]|\[([A-Da-d])\])\s*(.*)$/i);
+    const singleOptMatch = /^(?:\(?([A-Da-d])[).:\-\]]|\[([A-Da-d])\])/.exec(line);
     if (singleOptMatch) {
       const label = (singleOptMatch[1] || singleOptMatch[2]).toUpperCase();
-      const optText = (singleOptMatch[3] || '').trim();
+      const optText = line.slice(singleOptMatch[0].length).trim();
       if (['A', 'B', 'C', 'D'].includes(label)) {
         return { label, text: optText };
       }

@@ -11,10 +11,10 @@ export const calculateAcademicYear = (batch) => {
   const parts = cleanBatch.split('-');
   if (parts.length !== 2) return '1st Year';
   
-  const startYear = parseInt(parts[0], 10);
-  const endYear = parseInt(parts[1], 10);
+  const startYear = Number.parseInt(parts[0], 10);
+  const endYear = Number.parseInt(parts[1], 10);
   
-  if (isNaN(startYear) || isNaN(endYear)) return '1st Year';
+  if (Number.isNaN(startYear) || Number.isNaN(endYear)) return '1st Year';
   
   const currentDate = new Date();
   const currentYear = currentDate.getFullYear();

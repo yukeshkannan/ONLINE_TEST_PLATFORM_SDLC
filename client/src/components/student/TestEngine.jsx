@@ -97,7 +97,7 @@ const TestEngine = ({ test, onFinish }) => {
         setLoading(false);
       }
     };
-    fetchQuestions();
+    fetchQuestions().catch((err) => console.error('Failed to fetch exam questions:', err));
   }, [test]);
 
   const {
@@ -199,7 +199,9 @@ const TestEngine = ({ test, onFinish }) => {
         const delayMs = (retryCount + 1) * 2000;
         toast.loading(`Network hiccup detected. Retrying submission (${retryCount + 1}/3)...`, { id: 'submit-exam' });
         setTimeout(() => {
-          handleSubmit(isAuto, subReason, retryCount + 1);
+          handleSubmit(isAuto, subReason, retryCount + 1).catch((retryErr) => {
+            console.error('Retry submission error:', retryErr);
+          });
         }, delayMs);
         return;
       }
@@ -218,7 +220,7 @@ const TestEngine = ({ test, onFinish }) => {
   const testDurationMinutes = Number(test?.duration) > 0 ? Number(test.duration) : 30;
 
   const { timeRemaining, formatTime } = useTimer(testDurationMinutes * 60, () => {
-    autoSubmitRef.current(true, 'timer_expired');
+    Promise.resolve(autoSubmitRef.current(true, 'timer_expired')).catch((err) => console.error('Timer auto-submit error:', err));
   });
 
   const maxSeconds = testDurationMinutes * 60;
@@ -282,7 +284,7 @@ const TestEngine = ({ test, onFinish }) => {
                 violationType: 'fullscreen_exit',
                 autoSubmitted: true
               }).catch(() => {});
-              autoSubmitRef.current(true, 'security_violation');
+              Promise.resolve(autoSubmitRef.current(true, 'security_violation')).catch((err) => console.error('Violation auto-submit error:', err));
             }
           } else {
             setFullscreenWarningCountdown(count);
@@ -350,7 +352,7 @@ const TestEngine = ({ test, onFinish }) => {
     if (isAutoSubmit) {
       toast.error('SECURITY VIOLATION: Maximum allowed tab switch limit reached. Exam submitted automatically.', { duration: 5000 });
       setTimeout(() => {
-        autoSubmitRef.current(true, 'security_violation');
+        Promise.resolve(autoSubmitRef.current(true, 'security_violation')).catch((err) => console.error('Tab-switch auto-submit error:', err));
       }, 500);
     } else {
       toast.error(
@@ -507,9 +509,11 @@ const TestEngine = ({ test, onFinish }) => {
         
         {/* Backdrop Overlay for mobile drawer */}
         {isSidebarOpen && (
-          <div 
+          <button
+            type="button"
+            aria-label="Close question navigator"
             onClick={() => setIsSidebarOpen(false)}
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-30 lg:hidden cursor-pointer"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-30 lg:hidden cursor-pointer border-0 p-0"
           />
         )}
 
@@ -698,7 +702,7 @@ const TestEngine = ({ test, onFinish }) => {
                 type="button"
                 onClick={() => {
                   setShowSubmitModal(false);
-                  handleSubmit(false);
+                  handleSubmit(false).catch((err) => console.error('Manual submission error:', err));
                 }}
                 disabled={submitting}
                 style={{ backgroundColor: '#004f90', color: '#ffffff' }}

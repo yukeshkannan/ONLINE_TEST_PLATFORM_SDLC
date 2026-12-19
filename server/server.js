@@ -18,8 +18,20 @@ import cohortRoutes from './routes/cohort.routes.js';
 import errorHandler from './middleware/errorHandler.js';
 import Student from './models/Student.js';
 import { calculateAcademicYear } from './utils/academicYearHelper.js';
+import { bootstrapAdminFromEnv } from './scripts/bootstrapAdmin.js';
 
 dotenv.config();
+
+// Fail fast if critical secrets are missing in production
+const requiredEnvVars = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];
+if (process.env.NODE_ENV === 'production') {
+  requiredEnvVars.push('MONGODB_URI');
+}
+const missingEnvVars = requiredEnvVars.filter((key) => !process.env[key]);
+if (missingEnvVars.length > 0) {
+  console.error(`FATAL: Missing required environment variables: ${missingEnvVars.join(', ')}`);
+  process.exit(1);
+}
 
 // Global Uncaught Exception & Promise Rejection Handlers (Prevents backend freeze)
 process.on('uncaughtException', (err) => {
@@ -69,8 +81,8 @@ const corsOptions = {
       return callback(null, true);
     }
 
-    // Allow Vercel preview deployments & subdomains securely
-    if (/^https:\/\/[a-zA-Z0-9_-]+\.vercel\.app$/.test(origin)) {
+    // Allow Vercel preview deployments only when explicitly enabled
+    if (process.env.ALLOW_VERCEL_PREVIEWS === 'true' && /^https:\/\/[a-zA-Z0-9_-]+\.vercel\.app$/.test(origin)) {
       return callback(null, true);
     }
 
@@ -97,11 +109,17 @@ app.use('/api', generalLimiter);
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(cookieParser());
-app.use(morgan('dev'));
+app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-// Health check endpoint for Uptime ping services (prevents Render free tier cold starts)
+// Health check endpoint for Render & external uptime monitors (prevents free-tier sleep)
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'ok' : 'degraded',
+    db: dbReady ? 'connected' : 'disconnected',
+    uptimeSeconds: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString()
+  });
 });
 
 app.use('/api/auth', authRoutes);
@@ -133,10 +151,23 @@ mongoose.connection.on('error', (err) => {
 });
 
 mongoose.connect(MONGODB_URI, {
-  serverSelectionTimeoutMS: 5000 // Stop waiting for DB after 5 seconds to allow instant restart retry
+  serverSelectionTimeoutMS: 10000
 })
-  .then(() => {
+  .then(async () => {
     console.log('Connected to MongoDB database');
+
+    // Safely provision initial admin account from env on first boot if opted in
+    // (ideal for Render Free Tier where interactive shell access is unavailable)
+    if (process.env.AUTO_BOOTSTRAP_ADMIN === 'true') {
+      try {
+        await bootstrapAdminFromEnv();
+      } catch (bootstrapError) {
+        console.error('[AdminBootstrap] Failed:', bootstrapError.message || bootstrapError);
+        if (process.env.NODE_ENV === 'production') {
+          process.exit(1);
+        }
+      }
+    }
 
     // Startup migration commented out to prevent overwriting manual student academic year edits.
     // Batch and Year are now decoupled and editable independently.
@@ -175,10 +206,15 @@ mongoose.connect(MONGODB_URI, {
       console.log(`${signal} received. Shutting down gracefully...`);
       server.close(() => {
         console.log('HTTP server closed.');
-        mongoose.connection.close(false).then(() => {
-          console.log('MongoDB connection closed.');
-          process.exit(0);
-        });
+        mongoose.connection.close(false)
+          .then(() => {
+            console.log('MongoDB connection closed.');
+            process.exit(0);
+          })
+          .catch((err) => {
+            console.error('Error closing MongoDB connection:', err);
+            process.exit(1);
+          });
       });
     };
 

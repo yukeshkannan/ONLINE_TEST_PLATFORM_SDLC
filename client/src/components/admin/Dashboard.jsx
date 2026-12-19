@@ -64,9 +64,9 @@ const Dashboard = () => {
   const recordsPerPage = 10;
 
   useEffect(() => {
-    fetchDashboardData();
-    fetchTestsList();
-    fetchAllSubmissions();
+    fetchDashboardData().catch((err) => console.error('Failed to load dashboard data:', err));
+    fetchTestsList().catch((err) => console.error('Failed to load tests list:', err));
+    fetchAllSubmissions().catch((err) => console.error('Failed to load submissions:', err));
 
     api.get('/cohorts/departments').then(({ data }) => {
       if (Array.isArray(data)) {
@@ -108,7 +108,7 @@ const Dashboard = () => {
     setRecordsSearch('');
     setRecordsPage(1);
     setShowAllRecordsModal(true);
-    fetchAllSubmissions();
+    fetchAllSubmissions().catch((err) => console.error('Failed to refresh submissions:', err));
   };
 
   const fetchDashboardData = async () => {
@@ -329,8 +329,7 @@ const Dashboard = () => {
     try {
       await api.delete(`/results/${id}`);
       toast.success('Submission record deleted successfully.', { id: loadToastId });
-      fetchDashboardData();
-      fetchAllSubmissions();
+      await Promise.all([fetchDashboardData(), fetchAllSubmissions()]);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete submission record.', { id: loadToastId });
     }
@@ -511,11 +510,12 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Total Assessments */}
-        <div 
+        <button
+          type="button"
           onClick={() => navigate(selectedTrack === 'institute' ? '/admin/tests?track=institute' : '/admin/tests?track=college')}
-          className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs hover:shadow-xs transition cursor-pointer flex flex-col justify-between"
+          className="w-full text-left bg-white border border-slate-200 rounded-xl p-5 shadow-2xs hover:shadow-xs transition cursor-pointer flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between w-full">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               {selectedTrack === 'institute' ? 'SDLC Assessments' : 'College Assessments'}
             </span>
@@ -527,14 +527,15 @@ const Dashboard = () => {
               {selectedTrack === 'institute' ? 'Institute skill exams' : 'Department exams'}
             </p>
           </div>
-        </div>
+        </button>
 
         {/* Registered Candidates */}
-        <div 
+        <button
+          type="button"
           onClick={() => navigate(selectedTrack === 'institute' ? '/admin/students?track=institute' : '/admin/students?track=college')}
-          className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs hover:shadow-xs transition cursor-pointer flex flex-col justify-between"
+          className="w-full text-left bg-white border border-slate-200 rounded-xl p-5 shadow-2xs hover:shadow-xs transition cursor-pointer flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between w-full">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               {selectedTrack === 'institute' ? 'SDLC Candidates' : 'College Students'}
             </span>
@@ -546,7 +547,7 @@ const Dashboard = () => {
               {selectedTrack === 'institute' ? 'Institute enrolled count' : 'College roster count'}
             </p>
           </div>
-        </div>
+        </button>
 
         {/* Today's Attempts */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
@@ -767,11 +768,12 @@ const Dashboard = () => {
                 </p>
 
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <label htmlFor="export-test-select" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Select Test Assessment *
                   </label>
                   <div className="relative flex items-center">
                     <select
+                      id="export-test-select"
                       value={exportTestId}
                       onChange={(e) => setExportTestId(e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-xl h-10 pl-3.5 pr-10 text-xs font-semibold text-slate-800 outline-none cursor-pointer appearance-none"
@@ -854,11 +856,12 @@ const Dashboard = () => {
                 {/* College Department Filter */}
                 {selectedTrack === 'college' && (
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <label htmlFor="export-dept-filter" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       Department Filter *
                     </label>
                     <div className="relative flex items-center">
                       <select
+                        id="export-dept-filter"
                         value={exportDept}
                         onChange={(e) => setExportDept(e.target.value)}
                         className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl h-10 pl-3.5 pr-10 text-xs font-semibold text-slate-800 outline-none cursor-pointer appearance-none"
@@ -876,11 +879,12 @@ const Dashboard = () => {
                 {selectedTrack === 'institute' && (
                   <>
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <label htmlFor="export-branch-filter" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         District Branch / Center Filter *
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="export-branch-filter"
                           value={exportBranch}
                           onChange={(e) => setExportBranch(e.target.value)}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl h-10 pl-3.5 pr-10 text-xs font-semibold text-slate-800 outline-none cursor-pointer appearance-none"
@@ -895,11 +899,12 @@ const Dashboard = () => {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <label htmlFor="export-course-track-filter" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         Course Track Filter
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="export-course-track-filter"
                           value={exportCourseTrack}
                           onChange={(e) => setExportCourseTrack(e.target.value)}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl h-10 pl-3.5 pr-10 text-xs font-semibold text-slate-800 outline-none cursor-pointer appearance-none"

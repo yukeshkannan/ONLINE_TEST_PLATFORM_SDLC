@@ -36,6 +36,26 @@ const adminSchema = new mongoose.Schema({
     type: String,
     default: 'trainer'
   },
+  tokenVersion: {
+    type: Number,
+    default: 0
+  },
+  mustChangePassword: {
+    type: Boolean,
+    default: false
+  },
+  passwordChangedAt: {
+    type: Date,
+    default: null
+  },
+  failedLoginAttempts: {
+    type: Number,
+    default: 0
+  },
+  lockUntil: {
+    type: Date,
+    default: null
+  },
   resetOTP: {
     type: String,
     default: null
@@ -43,6 +63,10 @@ const adminSchema = new mongoose.Schema({
   resetOTPExpires: {
     type: Date,
     default: null
+  },
+  resetOTPAttempts: {
+    type: Number,
+    default: 0
   },
   createdAt: {
     type: Date,

@@ -32,7 +32,7 @@ const SdlcStudentDashboard = ({ onStartTest, onViewResult }) => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      fetchTests();
+      fetchTests().catch((err) => console.error('Failed to load tests:', err));
     }
   }, [isAuthenticated]);
 

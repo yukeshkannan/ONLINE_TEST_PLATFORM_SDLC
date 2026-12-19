@@ -96,10 +96,11 @@ const StudentAddModal = ({
             <form id="add-student-form" onSubmit={handleSaveStudent} className="space-y-4 text-xs">
               {/* Full Name */}
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                <label htmlFor="add-student-name" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                   Full Name *
                 </label>
                 <input
+                  id="add-student-name"
                   required
                   type="text"
                   placeholder="e.g. Anand Kumar"
@@ -111,10 +112,11 @@ const StudentAddModal = ({
 
               {/* Email Address */}
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                <label htmlFor="add-student-email" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                   Email Address *
                 </label>
                 <input
+                  id="add-student-email"
                   required
                   type="email"
                   placeholder="e.g. anand.kumar@example.com"
@@ -129,10 +131,11 @@ const StudentAddModal = ({
                 <>
                   {/* College Roll Number */}
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                    <label htmlFor="add-student-roll" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                       College Roll Number *
                     </label>
                     <input
+                      id="add-student-roll"
                       required
                       type="text"
                       placeholder="e.g. 21CS042"
@@ -146,11 +149,12 @@ const StudentAddModal = ({
                   <div className="grid grid-cols-2 gap-3">
                     {/* Department */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="add-student-dept" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         Department *
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="add-student-dept"
                           value={formData.department}
                           onChange={(e) => setFormData(prev => ({ ...prev, department: e.target.value }))}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-3.5 pr-8 text-slate-800 outline-none appearance-none cursor-pointer"
@@ -163,11 +167,12 @@ const StudentAddModal = ({
 
                     {/* Academic Year */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="add-student-year" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         Academic Year *
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="add-student-year"
                           value={formData.year}
                           onChange={(e) => setFormData(prev => ({ ...prev, year: e.target.value }))}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-3.5 pr-8 text-slate-800 outline-none appearance-none cursor-pointer"
@@ -184,11 +189,12 @@ const StudentAddModal = ({
 
                   {/* Optional Skill Track */}
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                    <label htmlFor="add-student-college-track" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                       Specialized Skill Track (Optional)
                     </label>
                     <div className="relative flex items-center">
                       <select
+                        id="add-student-college-track"
                         value={formData.courseTrack}
                         onChange={(e) => setFormData(prev => ({ ...prev, courseTrack: e.target.value }))}
                         className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-3.5 pr-8 text-slate-800 outline-none appearance-none cursor-pointer"
@@ -205,12 +211,13 @@ const StudentAddModal = ({
                   {/* DOB for SDLC Institute */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="add-student-dob" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         Date of Birth (DOB) *
                       </label>
                       {dobError && <span className="text-rose-500 text-[10px] font-semibold">{dobError}</span>}
                     </div>
                     <input
+                      id="add-student-dob"
                       required
                       type="text"
                       placeholder="DD-MM-YYYY (e.g. 04-09-2003)"
@@ -224,11 +231,12 @@ const StudentAddModal = ({
                   <div className="grid grid-cols-2 gap-3">
                     {/* SDLC Center */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="add-student-center" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         District Branch Center *
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="add-student-center"
                           value={formData.center}
                           onChange={(e) => setFormData(prev => ({ ...prev, center: e.target.value }))}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-[#004f90] rounded-lg h-9.5 pl-3.5 pr-8 text-slate-800 outline-none appearance-none cursor-pointer"
@@ -241,11 +249,12 @@ const StudentAddModal = ({
 
                     {/* Course Track */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      <label htmlFor="add-student-sdlc-track" className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
                         SDLC Course Track *
                       </label>
                       <div className="relative flex items-center">
                         <select
+                          id="add-student-sdlc-track"
                           required
                           value={formData.courseTrack}
                           onChange={(e) => setFormData(prev => ({ ...prev, courseTrack: e.target.value }))}

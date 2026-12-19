@@ -13,10 +13,10 @@ const Footer = ({ onEnterPortal }) => {
       if (onEnterPortal) {
         onEnterPortal();
       } else {
-        navigate('/student/dashboard');
+        Promise.resolve(navigate('/student/dashboard')).catch((err) => console.error('Navigation error:', err));
       }
     } else {
-      navigate('/login');
+      Promise.resolve(navigate('/login')).catch((err) => console.error('Navigation error:', err));
     }
   };
 

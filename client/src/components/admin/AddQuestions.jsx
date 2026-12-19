@@ -137,7 +137,7 @@ const AddQuestions = ({ test, onFinished }) => {
       setNotepadText('');
       setParsedQuestions([]);
       setShowBulkModal(false);
-      fetchQuestions();
+      await fetchQuestions();
     } catch (err) {
       let errMsg = 'Failed to import questions.';
       if (err.response?.data) {
@@ -167,7 +167,7 @@ const AddQuestions = ({ test, onFinished }) => {
   };
 
   useEffect(() => {
-    fetchQuestions();
+    fetchQuestions().catch((err) => console.error('Failed to load questions:', err));
   }, [test]);
 
   const resetForm = () => {
@@ -221,7 +221,7 @@ const AddQuestions = ({ test, onFinished }) => {
         toast.success('Question added successfully.', { id: loader });
       }
       resetForm();
-      fetchQuestions();
+      await fetchQuestions();
     } catch (err) {
       let errMsg = 'An error occurred while saving question.';
       if (err.response?.data) {
@@ -264,7 +264,7 @@ const AddQuestions = ({ test, onFinished }) => {
     try {
       await api.delete(`/questions/${qId}`);
       toast.success('Question deleted successfully.', { id: loader });
-      fetchQuestions();
+      await fetchQuestions();
     } catch (err) {
       toast.error('Failed to delete question.', { id: loader });
     } finally {
@@ -308,7 +308,7 @@ const AddQuestions = ({ test, onFinished }) => {
         await api.put(`/questions/${q._id}`, { order: i + 1 });
       }
       toast.success('Visual sorting orders saved successfully!', { id: loader });
-      fetchQuestions();
+      await fetchQuestions();
     } catch (err) {
       toast.error('Failed to preserve reordering state.', { id: loader });
     }

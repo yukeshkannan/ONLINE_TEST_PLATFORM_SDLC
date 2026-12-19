@@ -10,7 +10,7 @@ export const sendTokens = (res, user, rememberMe = false) => {
   );
 
   const refreshToken = jwt.sign(
-    { id: user._id, role, rememberMe },
+    { id: user._id, role, rememberMe, tokenVersion: user.tokenVersion || 0 },
     process.env.JWT_REFRESH_SECRET,
     { expiresIn: '7d' }
   );
@@ -46,7 +46,8 @@ export const sendTokens = (res, user, rememberMe = false) => {
       courseTrack: user.courseTrack || undefined,
       center: user.center || undefined,
       batchTime: user.batchTime || undefined,
-      role
+      role,
+      mustChangePassword: Boolean(user.mustChangePassword)
     }
   };
 };

@@ -69,14 +69,14 @@ const ViewResults = ({ test, onBack }) => {
     try {
       await api.delete(`/results/student/${studentId}/test/${test._id}`);
       toast.success(`Assessment attempt reset successfully. Candidate ${studentName} may now retake the exam.`, { id: loadToastId });
-      fetchResults();
+      await fetchResults();
     } catch (err) {
       toast.error(err.response?.data?.message || `Failed to reset assessment attempt for ${studentName}.`, { id: loadToastId });
     }
   };
 
   useEffect(() => {
-    fetchResults();
+    fetchResults().catch((err) => console.error('Failed to load results:', err));
   }, [test]);
 
   const handleDownloadExcel = async () => {
