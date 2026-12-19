@@ -33,18 +33,16 @@ This project is pre-configured for a production deployment split between:
    | `ADMIN_NAME` | Your display name (e.g. `System Administrator`) |
    | `ADMIN_EMAIL` | Your production admin email |
    | `ADMIN_PASSWORD` | Strong password (8+ chars, uppercase, lowercase, number, symbol) |
-   | `ADMIN_MUST_CHANGE_PASSWORD` | `true` (prompts password rotation on first login) |
 
 4. After first successful login:
-   - Change your admin password inside the Admin Portal (**Change Password** button in the sidebar).
-   - You can then clear `ADMIN_PASSWORD` and set `AUTO_BOOTSTRAP_ADMIN=false` on Render for extra hygiene.
+   - You can clear `ADMIN_PASSWORD` and set `AUTO_BOOTSTRAP_ADMIN=false` on Render for extra hygiene.
 
 > **Admin Security Built In**:
 > - Passwords hashed with `bcrypt` (cost 12)
-> - Strong password policy enforced on bootstrap, creation, change, and reset
+> - Strong password policy enforced on bootstrap, creation, and reset
 > - Account lockout after 5 consecutive failed logins (15 min cooldown)
 > - Password reset OTPs hashed with SHA-256 + constant-time verification + 5-attempt lockout
-> - Token versioning revokes all old sessions automatically on password change/reset
+> - Token versioning revokes all old sessions automatically on password reset
 
 ---
 

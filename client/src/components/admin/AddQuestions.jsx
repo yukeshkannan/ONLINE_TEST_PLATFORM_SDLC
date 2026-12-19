@@ -519,20 +519,20 @@ const AddQuestions = ({ test, onFinished }) => {
                     onDragStart={() => handleDragStart(idx)}
                     onDragOver={(e) => handleDragOver(e, idx)}
                     onDragEnd={handleDragEnd}
-                    className={`bg-charcoal-surface border rounded-xl p-4.5 transition-all duration-300 relative ${
+                    className={`bg-white border rounded-xl p-4.5 transition-all duration-150 relative ${
                       isBeingDragged 
-                        ? 'opacity-40 border-dashed border-accent bg-charcoal-light scale-95' 
-                        : 'border-accent/10 hover:border-accent/30 hover:shadow-lg'
+                        ? 'opacity-50 border-dashed border-[#004f90] bg-slate-50 scale-[0.99]' 
+                        : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     {/* Top drag handle header */}
-                    <div className="flex items-start justify-between gap-4 pb-2 border-b border-accent/5">
+                    <div className="flex items-start justify-between gap-4 pb-2.5 border-b border-slate-100">
                       <div className="flex items-center space-x-2">
-                        <div className="cursor-grab hover:text-accent text-softgrey/45 active:cursor-grabbing p-1">
+                        <div className="cursor-grab hover:text-[#004f90] text-slate-400 active:cursor-grabbing p-1">
                           <GripVertical className="h-4 w-4" />
                         </div>
-                        <span className="text-[10px] font-bold text-accent">Question {idx + 1}</span>
-                        <span className="text-[9px] bg-charcoal-light text-softgrey/80 border border-accent/5 px-2 py-0.5 rounded">
+                        <span className="text-xs font-semibold text-[#004f90] tabular-nums">Question {idx + 1}</span>
+                        <span className="text-[11px] bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-md tabular-nums">
                           {q.marks || 1} Mark{q.marks > 1 ? 's' : ''}
                         </span>
                       </div>
@@ -540,13 +540,13 @@ const AddQuestions = ({ test, onFinished }) => {
                       <div className="flex items-center space-x-1">
                         <button
                           onClick={() => handleEditClick(q)}
-                          className="p-1.5 rounded-md text-softgrey hover:text-accent hover:bg-charcoal-light transition-colors"
+                          className="p-1.5 rounded-md text-slate-400 hover:text-[#004f90] hover:bg-slate-100 transition-colors cursor-pointer"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteClick(q._id)}
-                          className="p-1.5 rounded-md text-softgrey hover:text-danger hover:bg-danger/10 transition-colors"
+                          className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -555,30 +555,30 @@ const AddQuestions = ({ test, onFinished }) => {
 
                     {/* Question Content */}
                     <div className="pt-3 space-y-3">
-                      <p className="text-xs font-semibold text-white leading-relaxed">{q.questionText}</p>
+                      <p className="text-sm font-medium text-slate-900 leading-relaxed">{q.questionText}</p>
                       
                       {/* Grid options */}
-                      <div className="grid grid-cols-2 gap-2 text-[10px] text-softgrey">
+                      <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
                         {q.options.map(opt => {
                           const isRight = opt.label === q.correctAnswer;
                           return (
                             <div
                               key={opt.label}
-                              className={`flex items-center space-x-2 pl-2 pr-1 py-1.5 rounded border ${
+                              className={`flex items-center space-x-2 px-2.5 py-1.5 rounded-md border ${
                                 isRight 
-                                  ? 'bg-success/10 border-success/30 text-success font-semibold' 
-                                  : 'bg-charcoal-light/40 border-accent/5'
+                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-medium' 
+                                  : 'bg-slate-50 border-slate-200 text-slate-700'
                               }`}
                             >
-                              <span className="font-bold shrink-0">{opt.label}:</span>
+                              <span className="font-semibold font-mono shrink-0">{opt.label}:</span>
                               <span className="truncate">{opt.text}</span>
                             </div>
                           );
                         })}
                       </div>
 
-                      <div className="text-[9px] text-softgrey/60">
-                        Correct Option: <span className="text-success font-bold">{q.correctAnswer}</span>
+                      <div className="text-[11px] text-slate-500">
+                        Correct option: <span className="text-emerald-700 font-semibold font-mono">{q.correctAnswer}</span>
                       </div>
                     </div>
                   </div>

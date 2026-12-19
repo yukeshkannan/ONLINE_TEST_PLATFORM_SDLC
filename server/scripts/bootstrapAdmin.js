@@ -19,7 +19,6 @@ export const bootstrapAdminFromEnv = async ({ logger = console } = {}) => {
   const name = (process.env.ADMIN_NAME || 'System Administrator').trim();
   const department = (process.env.ADMIN_DEPARTMENT || 'Administration').trim();
   const categoryMode = process.env.ADMIN_CATEGORY_MODE === 'institute' ? 'institute' : 'college';
-  const mustChangePassword = process.env.ADMIN_MUST_CHANGE_PASSWORD === 'true';
 
   if (!email || !password) {
     return { status: 'skipped', reason: 'ADMIN_EMAIL or ADMIN_PASSWORD not configured.' };
@@ -49,7 +48,6 @@ export const bootstrapAdminFromEnv = async ({ logger = console } = {}) => {
     department,
     categoryMode,
     role: 'admin',
-    mustChangePassword,
     passwordChangedAt: new Date()
   });
 

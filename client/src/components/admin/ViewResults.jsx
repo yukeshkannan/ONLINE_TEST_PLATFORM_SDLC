@@ -231,42 +231,41 @@ const ViewResults = ({ test, onBack }) => {
     <div className="space-y-6 animate-fadeIn">
       
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-accent/15 pb-4 gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-200 pb-4 gap-4">
         <div className="space-y-1">
           <button
             onClick={onBack}
-            className="flex items-center space-x-1.5 text-xs text-softgrey hover:text-[#004f90] transition-colors mb-1.5 cursor-pointer"
+            className="flex items-center space-x-1.5 text-xs font-medium text-slate-600 hover:text-[#004f90] transition-colors mb-1.5 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Test Manager</span>
           </button>
-          
-          <span className="text-[10px] text-accent font-bold tracking-widest uppercase">Grading & Participation Ledger</span>
-          <h2 className="text-xl font-black text-white">{test.title}</h2>
-          <p className="text-xs text-softgrey">
-            Pass Marks Threshold: <span className="text-white font-bold">{test.passMark ?? test.passMarks ?? 0}</span> out of {test.totalMarks || 0}
+
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">{test.title}</h2>
+          <p className="text-xs text-slate-500">
+            Pass threshold: <span className="text-slate-900 font-semibold tabular-nums">{test.passMark ?? test.passMarks ?? 0}</span> of <span className="tabular-nums">{test.totalMarks || 0}</span> marks
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={handleExportFilteredCSV}
-            className="bg-[#004f90] hover:bg-[#003c6e] text-white font-extrabold px-3.5 py-2.5 rounded-lg text-xs flex items-center space-x-2 border border-blue-400/20 shadow-md transition-all shrink-0 cursor-pointer"
+            className="bg-white hover:bg-slate-50 text-slate-700 font-semibold px-3.5 py-2 rounded-lg text-xs flex items-center space-x-2 border border-slate-200 transition-colors shrink-0 cursor-pointer"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4 text-slate-500" />
             <span>
-              {viewTab === 'submitted' 
-                ? `Export Submitted CSV (${filteredResults.length})` 
+              {viewTab === 'submitted'
+                ? `Export Submitted CSV (${filteredResults.length})`
                 : `Export Pending CSV (${filteredPendingStudents.length})`}
             </span>
           </button>
 
           <button
             onClick={handleDownloadExcel}
-            className="gold-shimmer-hover bg-gradient-to-r from-success to-success hover:from-green-500 hover:to-success text-charcoal hover:text-white font-extrabold px-4 py-2.5 rounded-lg text-xs flex items-center space-x-2 border border-accent/20 shadow-md transition-all duration-300 shrink-0 cursor-pointer"
+            className="bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold px-4 py-2 rounded-lg text-xs flex items-center space-x-2 transition-colors shrink-0 cursor-pointer"
           >
-            <FileSpreadsheet className="h-4.5 w-4.5" />
-            <span>Download Excel Report (All {summary.totalEligible} Candidates)</span>
+            <FileSpreadsheet className="h-4 w-4" />
+            <span>Download Excel Report ({summary.totalEligible})</span>
           </button>
         </div>
       </div>
@@ -274,73 +273,73 @@ const ViewResults = ({ test, onBack }) => {
       {/* Executive Participation Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Card 1: Total Assigned */}
-        <div className="bg-charcoal-surface border border-accent/15 rounded-xl p-4 flex items-center justify-between shadow-md">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-softgrey uppercase tracking-widest">Total Assigned Cohort</p>
-            <h3 className="text-2xl font-black text-white font-mono">{summary.totalEligible} <span className="text-xs text-softgrey font-sans font-normal">Students</span></h3>
+            <p className="text-xs font-medium text-slate-500">Total assigned</p>
+            <h3 className="text-2xl font-bold text-slate-900 tabular-nums">{summary.totalEligible} <span className="text-xs text-slate-500 font-normal">students</span></h3>
           </div>
-          <div className="p-3 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-xl">
+          <div className="p-2.5 bg-slate-50 text-slate-600 border border-slate-200 rounded-lg">
             <Users className="h-5 w-5" />
           </div>
         </div>
 
         {/* Card 2: Submitted / Completed */}
-        <div className="bg-charcoal-surface border border-accent/15 rounded-xl p-4 flex items-center justify-between shadow-md">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Completed / Submitted</p>
-            <h3 className="text-2xl font-black text-emerald-400 font-mono">
-              {summary.submittedCount} <span className="text-xs font-sans text-emerald-300 font-bold ml-1">({summary.completionRate}% Turnout)</span>
+            <p className="text-xs font-medium text-slate-500">Submitted</p>
+            <h3 className="text-2xl font-bold text-emerald-700 tabular-nums">
+              {summary.submittedCount} <span className="text-xs text-slate-500 font-medium ml-1">({summary.completionRate}%)</span>
             </h3>
           </div>
-          <div className="p-3 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl">
+          <div className="p-2.5 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-lg">
             <CheckCircle className="h-5 w-5" />
           </div>
         </div>
 
         {/* Card 3: Pending / Outstanding */}
-        <div className="bg-charcoal-surface border border-accent/15 rounded-xl p-4 flex items-center justify-between shadow-md">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Pending Attempts</p>
-            <h3 className="text-2xl font-black text-amber-400 font-mono">
-              {summary.pendingCount} <span className="text-xs font-sans text-amber-300 font-bold ml-1">({summary.totalEligible > 0 ? (100 - summary.completionRate).toFixed(1) : 0}% Pending)</span>
+            <p className="text-xs font-medium text-slate-500">Pending</p>
+            <h3 className="text-2xl font-bold text-amber-700 tabular-nums">
+              {summary.pendingCount} <span className="text-xs text-slate-500 font-medium ml-1">({summary.totalEligible > 0 ? (100 - summary.completionRate).toFixed(1) : 0}%)</span>
             </h3>
           </div>
-          <div className="p-3 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl">
+          <div className="p-2.5 bg-amber-50 text-amber-600 border border-amber-200 rounded-lg">
             <Clock className="h-5 w-5" />
           </div>
         </div>
       </div>
 
       {/* Navigation View Tabs */}
-      <div className="flex items-center space-x-2 border-b border-accent/10 pb-2">
+      <div className="flex items-center space-x-2 border-b border-slate-200 pb-3">
         <button
           onClick={() => setViewTab('submitted')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center space-x-2 cursor-pointer ${
+          className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 cursor-pointer border ${
             viewTab === 'submitted'
-              ? 'bg-[#004f90] text-white shadow-md'
-              : 'bg-charcoal-surface text-softgrey hover:text-white border border-accent/10'
+              ? 'bg-[#004f90] text-white border-[#004f90]'
+              : 'bg-white text-slate-600 hover:text-slate-900 border-slate-200 hover:bg-slate-50'
           }`}
         >
-          <CheckCircle className="h-4 w-4 text-emerald-400" />
-          <span>Submitted Candidates ({results.length})</span>
+          <CheckCircle className={`h-4 w-4 ${viewTab === 'submitted' ? 'text-white' : 'text-emerald-600'}`} />
+          <span>Submitted ({results.length})</span>
         </button>
 
         <button
           onClick={() => setViewTab('pending')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center space-x-2 cursor-pointer ${
+          className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 cursor-pointer border ${
             viewTab === 'pending'
-              ? 'bg-amber-600 text-white shadow-md'
-              : 'bg-charcoal-surface text-softgrey hover:text-white border border-accent/10'
+              ? 'bg-[#004f90] text-white border-[#004f90]'
+              : 'bg-white text-slate-600 hover:text-slate-900 border-slate-200 hover:bg-slate-50'
           }`}
         >
-          <Clock className="h-4 w-4 text-amber-300" />
-          <span>Pending Candidates ({pendingStudents.length})</span>
+          <Clock className={`h-4 w-4 ${viewTab === 'pending' ? 'text-white' : 'text-amber-600'}`} />
+          <span>Pending ({pendingStudents.length})</span>
         </button>
       </div>
 
       {/* Filter panel console */}
-      <div className="bg-charcoal-surface border border-accent/10 rounded-xl p-4 flex flex-col md:flex-row items-center gap-4 shadow-md">
-        
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col md:flex-row items-center gap-3">
+
         {/* Search bar */}
         <div className="relative w-full md:flex-1">
           <input
@@ -348,20 +347,20 @@ const ViewResults = ({ test, onBack }) => {
             placeholder={viewTab === 'submitted' ? "Search by candidate name or roll number..." : "Search pending student by name, roll number, or email..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-charcoal-light border border-accent/5 rounded-lg py-2.5 pl-9 pr-4 text-white text-xs placeholder-softgrey/35 focus:outline-none focus:border-accent/40"
+            className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-4 text-slate-900 text-xs placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#004f90]"
           />
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-softgrey/40" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
         </div>
 
         {/* Filter items */}
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-          
+
           {/* Department */}
           <div className="relative flex items-center">
             <select
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
-              className="bg-white border border-slate-200 hover:border-slate-300 text-slate-800 text-xs font-semibold rounded-xl pl-3 pr-8 py-2 focus:outline-none focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 cursor-pointer appearance-none shadow-2xs transition-all"
+              className="bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:border-[#004f90] cursor-pointer appearance-none"
             >
               <option value="ALL">All Departments</option>
               {allDepts.map(dept => <option key={dept} value={dept}>{dept}</option>)}
@@ -374,7 +373,7 @@ const ViewResults = ({ test, onBack }) => {
             <select
               value={selectedBatch}
               onChange={(e) => setSelectedBatch(e.target.value)}
-              className="bg-white border border-slate-200 hover:border-slate-300 text-slate-800 text-xs font-semibold rounded-xl pl-3 pr-8 py-2 focus:outline-none focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 cursor-pointer appearance-none shadow-2xs transition-all"
+              className="bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:border-[#004f90] cursor-pointer appearance-none"
             >
               <option value="ALL">All Batches</option>
               {allBatches.map(batch => <option key={batch} value={batch}>Batch {batch}</option>)}
@@ -388,7 +387,7 @@ const ViewResults = ({ test, onBack }) => {
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="bg-white border border-slate-200 hover:border-slate-300 text-slate-800 text-xs font-semibold rounded-xl pl-3 pr-8 py-2 focus:outline-none focus:border-[#004f90] focus:ring-2 focus:ring-[#004f90]/10 cursor-pointer appearance-none shadow-2xs transition-all"
+                className="bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:border-[#004f90] cursor-pointer appearance-none"
               >
                 <option value="ALL">All Grades</option>
                 <option value="PASS">Passes Only</option>
@@ -401,78 +400,78 @@ const ViewResults = ({ test, onBack }) => {
       </div>
 
       {/* Main Content Table (Submitted vs Pending) */}
-      <div className="bg-charcoal-surface border border-accent/15 rounded-xl p-5 shadow-xl">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         {loading ? (
-          <div className="py-20 text-center text-xs text-softgrey">Loading results and candidate roster...</div>
+          <div className="py-20 text-center text-xs text-slate-500">Loading results and candidate roster...</div>
         ) : viewTab === 'submitted' ? (
           // SUBMITTED CANDIDATES TABLE
           filteredResults.length === 0 ? (
-            <div className="py-12 text-center text-xs text-softgrey space-y-2">
-              <AlertCircle className="h-8 w-8 text-softgrey/30 mx-auto" />
-              <p className="font-semibold">No submitted candidate entries found matching criteria.</p>
-              <p className="text-[10px] text-softgrey/50">Ensure that candidates have finished their test attempts.</p>
+            <div className="py-14 text-center text-xs text-slate-500 space-y-2">
+              <AlertCircle className="h-8 w-8 text-slate-300 mx-auto" />
+              <p className="font-semibold text-slate-700">No submitted candidate entries found matching criteria.</p>
+              <p className="text-[11px] text-slate-400">Ensure that candidates have finished their test attempts.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-accent/10 text-softgrey uppercase font-bold tracking-wider">
-                    <th className="pb-3.5 pl-3">Rank</th>
-                    <th className="pb-3.5">Candidate</th>
-                    <th className="pb-3.5">Roll No</th>
-                    <th className="pb-3.5">Department</th>
-                    <th className="pb-3.5">Batch</th>
-                    <th className="pb-3.5 text-center">Score Ratio</th>
-                    <th className="pb-3.5 text-center">Percentage</th>
-                    <th className="pb-3.5 text-center">Status</th>
-                    <th className="pb-3.5 text-center">Duration</th>
-                    <th className="pb-3.5 pr-3 text-right">Actions</th>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                    <th className="py-3 px-4">Rank</th>
+                    <th className="py-3 px-3">Candidate</th>
+                    <th className="py-3 px-3">Roll No</th>
+                    <th className="py-3 px-3">Department</th>
+                    <th className="py-3 px-3">Batch</th>
+                    <th className="py-3 px-3 text-center">Score</th>
+                    <th className="py-3 px-3 text-center">Percent</th>
+                    <th className="py-3 px-3 text-center">Status</th>
+                    <th className="py-3 px-3 text-center">Duration</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-accent/5">
+                <tbody className="divide-y divide-slate-100">
                   {filteredResults.map((res, index) => {
                     const s = res.studentId;
                     const mins = Math.floor(res.timeTaken / 60);
                     const secs = res.timeTaken % 60;
-                    
+
                     return (
-                      <tr key={res._id} className="hover:bg-charcoal-light/30 transition-colors">
-                        <td className="py-3.5 pl-3 font-bold text-accent font-mono">#{index + 1}</td>
-                        <td className="py-3.5 font-bold text-white">{s?.name || 'Unknown'}</td>
-                        <td className="py-3.5 text-softgrey font-mono uppercase">{s?.rollNumber || 'N/A'}</td>
-                        <td className="py-3.5 text-softgrey">{s?.department || 'N/A'}</td>
-                        <td className="py-3.5 text-softgrey font-mono">{s?.batch || 'N/A'}</td>
-                        <td className="py-3.5 text-center text-white font-bold">{res.score} / {res.totalMarks}</td>
-                        <td className="py-3.5 text-center font-bold text-white font-mono">{res.percentage}%</td>
-                        <td className="py-3.5 text-center">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full font-bold text-[9px] border ${
+                      <tr key={res._id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="py-3 px-4 font-semibold text-slate-500 font-mono tabular-nums">#{index + 1}</td>
+                        <td className="py-3 px-3 font-semibold text-slate-900">{s?.name || 'Unknown'}</td>
+                        <td className="py-3 px-3 text-slate-600 font-mono uppercase">{s?.rollNumber || 'N/A'}</td>
+                        <td className="py-3 px-3 text-slate-600">{s?.department || 'N/A'}</td>
+                        <td className="py-3 px-3 text-slate-600 font-mono">{s?.batch || 'N/A'}</td>
+                        <td className="py-3 px-3 text-center text-slate-900 font-semibold tabular-nums">{res.score} / {res.totalMarks}</td>
+                        <td className="py-3 px-3 text-center font-semibold text-slate-900 tabular-nums">{res.percentage}%</td>
+                        <td className="py-3 px-3 text-center">
+                          <span className={`inline-block px-2 py-0.5 rounded-md font-semibold text-[11px] border ${
                             res.passed
-                              ? 'bg-success/15 border-success/30 text-success'
-                              : 'bg-danger/15 border-danger/30 text-danger'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              : 'bg-red-50 border-red-200 text-red-700'
                           }`}>
-                            {res.passed ? 'PASS' : 'FAIL'}
+                            {res.passed ? 'Pass' : 'Fail'}
                           </span>
                         </td>
-                        <td className="py-3.5 text-center text-softgrey/80 font-mono">
+                        <td className="py-3 px-3 text-center text-slate-600 font-mono tabular-nums">
                           {mins > 0 ? `${mins}m ${secs}s` : `${secs}s`}
                         </td>
-                        <td className="py-3.5 pr-3 text-right">
-                          <div className="flex items-center justify-end gap-2">
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => setActiveScorecardId(res._id)}
-                              className="flex items-center space-x-1 text-accent hover:text-white bg-charcoal-light hover:bg-primary/20 border border-accent/15 hover:border-accent/40 px-2.5 py-1 rounded transition-colors text-[10px] font-bold cursor-pointer"
+                              className="flex items-center space-x-1 text-[#004f90] hover:bg-[#eff6ff] border border-slate-200 hover:border-[#004f90]/30 px-2.5 py-1 rounded-md transition-colors text-[11px] font-semibold cursor-pointer"
                             >
                               <Eye className="h-3.5 w-3.5" />
-                              <span>Review Sheet</span>
+                              <span>Review</span>
                             </button>
-                            
+
                             <button
                               onClick={() => handleResetAttempt(s?._id, s?.name)}
-                              className="flex items-center space-x-1 text-red-500 hover:text-white bg-charcoal-light hover:bg-red-950/30 border border-red-500/20 hover:border-red-500 px-2.5 py-1 rounded transition-all text-[10px] font-bold cursor-pointer"
+                              className="flex items-center space-x-1 text-red-600 hover:bg-red-50 border border-slate-200 hover:border-red-200 px-2.5 py-1 rounded-md transition-colors text-[11px] font-semibold cursor-pointer"
                               title="Reset candidate test attempt and violation history"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
-                              <span>Reset Attempt</span>
+                              <span>Reset</span>
                             </button>
                           </div>
                         </td>
@@ -486,37 +485,37 @@ const ViewResults = ({ test, onBack }) => {
         ) : (
           // PENDING CANDIDATES TABLE
           filteredPendingStudents.length === 0 ? (
-            <div className="py-12 text-center text-xs text-softgrey space-y-2">
-              <CheckCircle className="h-8 w-8 text-emerald-500/40 mx-auto" />
-              <p className="font-semibold text-emerald-400">All assigned candidates have completed this assessment!</p>
-              <p className="text-[10px] text-softgrey/50">There are no pending candidates remaining for this test cohort.</p>
+            <div className="py-14 text-center text-xs text-slate-500 space-y-2">
+              <CheckCircle className="h-8 w-8 text-emerald-500 mx-auto" />
+              <p className="font-semibold text-emerald-700">All assigned candidates have completed this assessment.</p>
+              <p className="text-[11px] text-slate-400">There are no pending candidates remaining for this test cohort.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-accent/10 text-softgrey uppercase font-bold tracking-wider">
-                    <th className="pb-3.5 pl-3">#</th>
-                    <th className="pb-3.5">Candidate Name</th>
-                    <th className="pb-3.5">Roll Number</th>
-                    <th className="pb-3.5">Department</th>
-                    <th className="pb-3.5">Batch & Year</th>
-                    <th className="pb-3.5">Email Address</th>
-                    <th className="pb-3.5 text-center">Status</th>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                    <th className="py-3 px-4">#</th>
+                    <th className="py-3 px-3">Candidate Name</th>
+                    <th className="py-3 px-3">Roll Number</th>
+                    <th className="py-3 px-3">Department</th>
+                    <th className="py-3 px-3">Batch & Year</th>
+                    <th className="py-3 px-3">Email Address</th>
+                    <th className="py-3 px-4 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-accent/5">
+                <tbody className="divide-y divide-slate-100">
                   {filteredPendingStudents.map((st, index) => (
-                    <tr key={st._id} className="hover:bg-charcoal-light/30 transition-colors">
-                      <td className="py-3.5 pl-3 font-bold text-softgrey/60 font-mono">#{index + 1}</td>
-                      <td className="py-3.5 font-bold text-white">{st.name}</td>
-                      <td className="py-3.5 text-softgrey font-mono uppercase">{st.rollNumber || 'N/A'}</td>
-                      <td className="py-3.5 text-softgrey">{st.department || 'N/A'}</td>
-                      <td className="py-3.5 text-softgrey font-mono">{st.batch || 'N/A'} ({st.year || 'N/A'})</td>
-                      <td className="py-3.5 text-softgrey/80 font-mono text-[11px]">{st.email || 'N/A'}</td>
-                      <td className="py-3.5 text-center">
-                        <span className="inline-block px-3 py-1 rounded-full font-extrabold text-[10px] bg-amber-500/15 border border-amber-500/30 text-amber-400 uppercase tracking-wider">
-                          Pending Attempt
+                    <tr key={st._id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="py-3 px-4 font-semibold text-slate-500 font-mono tabular-nums">#{index + 1}</td>
+                      <td className="py-3 px-3 font-semibold text-slate-900">{st.name}</td>
+                      <td className="py-3 px-3 text-slate-600 font-mono uppercase">{st.rollNumber || 'N/A'}</td>
+                      <td className="py-3 px-3 text-slate-600">{st.department || 'N/A'}</td>
+                      <td className="py-3 px-3 text-slate-600 font-mono">{st.batch || 'N/A'} ({st.year || 'N/A'})</td>
+                      <td className="py-3 px-3 text-slate-600 text-[11px]">{st.email || 'N/A'}</td>
+                      <td className="py-3 px-4 text-center">
+                        <span className="inline-block px-2.5 py-0.5 rounded-md font-semibold text-[11px] bg-amber-50 border border-amber-200 text-amber-700">
+                          Pending
                         </span>
                       </td>
                     </tr>

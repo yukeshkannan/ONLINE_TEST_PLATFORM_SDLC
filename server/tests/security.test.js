@@ -51,7 +51,7 @@ describe('production deployment & admin hardening invariants', () => {
     assert.ok(src.includes('hashOTP'), 'authController should hash OTPs before saving');
     assert.ok(src.includes('verifyOTPHash'), 'authController should verify OTP hashes');
     assert.ok(src.includes('tokenVersion'), 'authController should revoke old sessions via tokenVersion');
-    assert.ok(src.includes('export const adminChangePassword'), 'authController should expose adminChangePassword');
+    assert.ok(!src.includes('adminChangePassword'), 'authController should not expose adminChangePassword');
   });
 
   it('bootstrapAdmin script exists and is idempotent', () => {

@@ -46,8 +46,7 @@ export const sendTokens = (res, user, rememberMe = false) => {
       courseTrack: user.courseTrack || undefined,
       center: user.center || undefined,
       batchTime: user.batchTime || undefined,
-      role,
-      mustChangePassword: Boolean(user.mustChangePassword)
+      role
     }
   };
 };

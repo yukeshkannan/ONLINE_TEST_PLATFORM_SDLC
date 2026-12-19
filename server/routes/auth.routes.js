@@ -1,5 +1,5 @@
 import express from 'express';
-import { adminLogin, adminChangePassword, studentLogin, refreshToken, logout, getAllStudents, createStudent, deleteStudent, updateStudent, bulkCreateStudents, getAllAdmins, createAdmin, deleteAdmin, sendStudentCredentials, sendAllStudentsCredentials, adminForgotPassword, adminVerifyOTP, adminResetPassword } from '../controllers/authController.js';
+import { adminLogin, studentLogin, refreshToken, logout, getAllStudents, createStudent, deleteStudent, updateStudent, bulkCreateStudents, getAllAdmins, createAdmin, deleteAdmin, sendStudentCredentials, sendAllStudentsCredentials, adminForgotPassword, adminVerifyOTP, adminResetPassword } from '../controllers/authController.js';
 import authMiddleware from '../middleware/authMiddleware.js';
 import roleMiddleware from '../middleware/roleMiddleware.js';
 
@@ -15,7 +15,6 @@ router.post('/logout', logout);
 router.post('/admin/forgot-password', otpLimiter, adminForgotPassword);
 router.post('/admin/verify-otp', otpLimiter, adminVerifyOTP);
 router.post('/admin/reset-password', otpLimiter, adminResetPassword);
-router.post('/admin/change-password', authMiddleware, roleMiddleware('admin', 'trainer'), adminChangePassword);
 
 // Protected routes (Students CRUD for Admins & Trainers)
 router.get('/students', authMiddleware, roleMiddleware('admin', 'trainer'), getAllStudents);

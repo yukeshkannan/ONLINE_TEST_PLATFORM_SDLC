@@ -441,17 +441,17 @@ const TestEngine = ({ test, onFinish }) => {
   const currentQuestion = questions[currentIdx];
 
   return (
-    <div className="h-screen max-h-screen w-screen overflow-hidden bg-charcoal flex flex-col select-none relative">
-      <header className="h-16 bg-charcoal-surface border-b border-accent/15 px-6 flex items-center justify-between z-10 shrink-0">
+    <div className="h-screen max-h-screen w-screen overflow-hidden bg-[#f6f7f9] flex flex-col select-none relative">
+      <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between z-10 shrink-0">
         <div className="flex items-center space-x-4">
           <img 
             src="/logo.png" 
             alt="SDLC Logo" 
-            className="h-10 w-auto object-contain max-w-[150px]"
+            className="h-9 w-auto object-contain max-w-[150px]"
           />
           <div className="border-l border-slate-200 pl-4 flex flex-col justify-center">
-            <span className="text-[9px] text-accent tracking-widest uppercase font-bold leading-none">In-Progress Assessment</span>
-            <h2 className="text-xs md:text-sm font-bold text-slate-800 line-clamp-1 mt-1 leading-none">{test.title}</h2>
+            <span className="text-[10px] text-slate-500 font-medium leading-none">In progress</span>
+            <h2 className="text-xs md:text-sm font-semibold text-slate-900 line-clamp-1 mt-1 leading-none">{test.title}</h2>
           </div>
         </div>
 
@@ -505,7 +505,7 @@ const TestEngine = ({ test, onFinish }) => {
       )}
 
       {/* Main Workspace Layout */}
-      <div className="flex-grow flex flex-col lg:flex-row relative min-h-0 overflow-hidden bg-charcoal">
+      <div className="flex-grow flex flex-col lg:flex-row relative min-h-0 overflow-hidden bg-[#f6f7f9]">
         
         {/* Backdrop Overlay for mobile drawer */}
         {isSidebarOpen && (
@@ -520,18 +520,18 @@ const TestEngine = ({ test, onFinish }) => {
         {/* Left Side: Question Navigator Grid */}
         <aside className={`
           fixed lg:relative top-0 lg:top-auto bottom-0 lg:bottom-auto left-0 z-40 
-          w-80 bg-charcoal-light border-r border-accent/10 p-5 
+          w-72 bg-white border-r border-slate-200 p-5 
           flex flex-col h-full min-h-0 overflow-hidden shrink-0
           transition-transform duration-300 ease-in-out
           ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}>
           {/* Navigator Title */}
-          <div className="shrink-0 pb-4 border-b border-accent/10 mb-4 flex items-center justify-between">
-            <h3 className="text-xs font-bold text-softgrey uppercase tracking-widest pl-1.5 border-l-2 border-accent">
-              Navigator Grid
+          <div className="shrink-0 pb-3.5 border-b border-slate-100 mb-4 flex items-center justify-between">
+            <h3 className="text-xs font-semibold text-slate-700 pl-2 border-l-2 border-[#004f90]">
+              Questions
             </h3>
-            <span className="text-[10px] font-bold bg-primary/15 text-[#004f90] border border-primary/20 px-2.5 py-0.5 rounded-full">
-              {Object.values(answers).filter(Boolean).length} / {questions.length} Solved
+            <span className="text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-md tabular-nums">
+              {Object.values(answers).filter(Boolean).length} / {questions.length}
             </span>
           </div>
 
@@ -543,23 +543,24 @@ const TestEngine = ({ test, onFinish }) => {
                 const isAnswered = !!answers[q._id];
                 const isFlagged = flagged[q._id];
 
-                let boxStyles = 'bg-charcoal-surface text-softgrey border-accent/10 hover:bg-slate-50 hover:text-slate-800';
+                let boxStyles = 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900';
                 if (isCurrent) {
-                  boxStyles = 'border-accent !bg-primary/10 !text-primary !border-primary font-black shadow-lg shadow-accent/5';
+                  boxStyles = 'bg-[#eff6ff] text-[#004f90] border-[#004f90] font-semibold ring-1 ring-[#004f90]/20';
                 } else if (isFlagged) {
-                  boxStyles = '!bg-danger/15 !border-danger/30 !text-danger font-bold';
+                  boxStyles = 'bg-amber-50 border-amber-300 text-amber-800 font-semibold';
                 } else if (isAnswered) {
-                  boxStyles = '!bg-success/15 !border-success/30 !text-success font-semibold';
+                  boxStyles = 'bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold';
                 }
 
                 return (
                   <button
                     key={q._id}
+                    type="button"
                     onClick={() => {
                       navigateTo(idx);
                       setIsSidebarOpen(false);
                     }}
-                    className={`w-10 h-10 rounded-lg text-xs font-bold transition-all duration-300 border flex items-center justify-center cursor-pointer ${boxStyles}`}
+                    className={`w-10 h-10 rounded-lg text-xs font-mono tabular-nums transition-colors border flex items-center justify-center cursor-pointer ${boxStyles}`}
                   >
                     {idx + 1}
                   </button>
@@ -570,20 +571,20 @@ const TestEngine = ({ test, onFinish }) => {
 
           {/* Sidebar Footer (Violations alerts if active) */}
           {tabSwitches > 0 && (
-            <div className="shrink-0 border-t border-accent/10 pt-4 mt-auto bg-charcoal-light z-10">
-              <div className="bg-danger/10 border border-danger/20 text-danger p-2.5 rounded-lg text-[9px] flex items-center space-x-2 font-bold animate-pulse shadow-sm">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>Violations: {tabSwitches}/3</span>
+            <div className="shrink-0 border-t border-slate-100 pt-4 mt-auto bg-white z-10">
+              <div className="bg-red-50 border border-red-200 text-red-700 p-2.5 rounded-lg text-xs flex items-center space-x-2 font-medium">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" />
+                <span>Warnings: {tabSwitches}/3</span>
               </div>
             </div>
           )}
         </aside>
 
         {/* Center/Right Workspace: Question Panel */}
-        <main className="flex-grow flex flex-col min-h-0 bg-charcoal relative overflow-hidden">
+        <main className="flex-grow flex flex-col min-h-0 bg-[#f6f7f9] relative overflow-hidden">
           {/* Scrollable Question Content Area */}
           <div className="flex-grow overflow-y-auto p-6 md:p-10 w-full max-w-4xl mx-auto select-none pb-24">
-            <div className="space-y-6">
+            <div className="space-y-5">
               <QuestionCard
                 question={currentQuestion}
                 selectedOption={answers[currentQuestion?._id]}
@@ -595,11 +596,12 @@ const TestEngine = ({ test, onFinish }) => {
               {/* Quick Actions (Flag for review) */}
               <div className="flex items-center justify-between">
                 <button
+                  type="button"
                   onClick={() => toggleFlag(currentQuestion._id)}
-                  className={`flex items-center space-x-2 px-4.5 py-2.5 rounded-lg text-xs font-bold transition-all border cursor-pointer ${
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
                     flagged[currentQuestion?._id]
-                      ? 'bg-danger/20 border-danger text-danger'
-                      : 'bg-charcoal-surface border-accent/15 text-softgrey hover:text-slate-800 hover:bg-slate-50 hover:border-accent/40'
+                      ? 'bg-amber-50 border-amber-300 text-amber-800'
+                      : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
                   <Bookmark className="h-4 w-4" />
@@ -608,8 +610,9 @@ const TestEngine = ({ test, onFinish }) => {
 
                 {answers[currentQuestion?._id] && (
                   <button
+                    type="button"
                     onClick={() => selectOption(currentQuestion._id, '')}
-                    className="text-xs font-semibold text-softgrey hover:text-danger transition-colors underline cursor-pointer"
+                    className="text-xs font-medium text-slate-500 hover:text-red-600 transition-colors underline cursor-pointer"
                   >
                     Clear Selection
                   </button>
@@ -619,7 +622,7 @@ const TestEngine = ({ test, onFinish }) => {
           </div>
 
           {/* Action Footer Controls (Pinned at bottom) */}
-          <div className="shrink-0 bg-charcoal-surface border-t border-accent/15 px-6 py-4 flex items-center justify-between shadow-2xl relative z-10 w-full">
+          <div className="shrink-0 bg-white border-t border-slate-200 px-6 py-3.5 flex items-center justify-between relative z-10 w-full">
             <div className="max-w-4xl mx-auto w-full flex items-center justify-between gap-4">
               <button
                 onClick={prevQuestion}
@@ -694,7 +697,7 @@ const TestEngine = ({ test, onFinish }) => {
                 type="button"
                 onClick={() => setShowSubmitModal(false)}
                 disabled={submitting}
-                className="py-2.5 px-4 bg-slate-100 hover:!bg-rose-600 hover:!text-white text-slate-700 font-semibold rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                className="py-2.5 px-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
               >
                 Go Back
               </button>
@@ -705,8 +708,7 @@ const TestEngine = ({ test, onFinish }) => {
                   handleSubmit(false).catch((err) => console.error('Manual submission error:', err));
                 }}
                 disabled={submitting}
-                style={{ backgroundColor: '#004f90', color: '#ffffff' }}
-                className="py-2.5 px-4 bg-[#004f90] hover:!bg-[#003c6e] active:!bg-[#002f57] text-white font-bold rounded-xl transition-all shadow-md cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5 !bg-[#004f90] !text-white"
+                className="py-2.5 px-4 bg-[#004f90] hover:bg-[#003c6e] text-white font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 <span>Yes, Submit</span>
               </button>

@@ -734,53 +734,6 @@ export const sendAllStudentsCredentials = async (req, res, next) => {
   }
 };
 
-export const adminChangePassword = async (req, res, next) => {
-  const { currentPassword, newPassword } = req.body;
-  try {
-    if (!currentPassword || !newPassword) {
-      return res.status(400).json({ message: 'Please provide both current and new passwords.' });
-    }
-
-    const admin = await Admin.findById(req.user.id);
-    if (!admin) {
-      return res.status(404).json({ message: 'Account not found.' });
-    }
-
-    const isMatch = await bcrypt.compare(currentPassword, admin.password);
-    if (!isMatch) {
-      return res.status(401).json({ message: 'Current password is incorrect.' });
-    }
-
-    if (currentPassword === newPassword) {
-      return res.status(400).json({ message: 'New password must be different from your current password.' });
-    }
-
-    const policyCheck = validateStrongPassword(newPassword);
-    if (!policyCheck.valid) {
-      return res.status(400).json({ message: policyCheck.message });
-    }
-
-    const salt = await bcrypt.genSalt(BCRYPT_ROUNDS);
-    admin.password = await bcrypt.hash(newPassword, salt);
-    admin.tokenVersion = (admin.tokenVersion || 0) + 1;
-    admin.passwordChangedAt = new Date();
-    admin.mustChangePassword = false;
-    admin.failedLoginAttempts = 0;
-    admin.lockUntil = null;
-    await admin.save();
-
-    const { accessToken, user } = sendTokens(res, admin, true);
-    res.status(200).json({
-      success: true,
-      message: 'Password updated successfully. Other active sessions have been signed out.',
-      accessToken,
-      user
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
 export const adminForgotPassword = async (req, res, next) => {
   const { email } = req.body;
   try {
@@ -889,7 +842,6 @@ export const adminResetPassword = async (req, res, next) => {
     admin.password = await bcrypt.hash(newPassword, salt);
     admin.tokenVersion = (admin.tokenVersion || 0) + 1;
     admin.passwordChangedAt = new Date();
-    admin.mustChangePassword = false;
     admin.failedLoginAttempts = 0;
     admin.lockUntil = null;
     admin.resetOTP = null;
