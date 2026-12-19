@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
 /**
  * Strict Rate Limiter for Login & Authentication endpoints
@@ -35,7 +35,7 @@ export const otpLimiter = rateLimit({
 export const submitLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
   max: 300, // Accommodates large classroom/lab concurrent submissions
-  keyGenerator: (req) => req.user?.id || req.ip,
+  keyGenerator: (req) => req.user?.id || ipKeyGenerator(req.ip),
   standardHeaders: true,
   legacyHeaders: false,
   message: {

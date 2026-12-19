@@ -14,14 +14,12 @@ const studentSchema = new mongoose.Schema({
   rollNumber: {
     type: String,
     trim: true,
-    uppercase: true,
-    sparse: true
+    uppercase: true
   },
   enrollmentId: {
     type: String,
     trim: true,
-    uppercase: true,
-    sparse: true
+    uppercase: true
   },
   email: {
     type: String,
